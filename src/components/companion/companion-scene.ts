@@ -1,14 +1,21 @@
-import type { Area, Bounds, Context, Point } from "./companion-behavior";
+import type { Area, Bounds, Context, Intent, Point } from "./companion-behavior";
 
 export type CompanionSignal = {
   context: Context;
   key: string;
   anchor?: Element | null;
   look?: Point;
+  intent?: Intent;
+  locate?: () => Point | undefined;
 };
 
-export function announceCompanion(context: Context, key: string, anchor?: Element | null) {
-  window.dispatchEvent(new CustomEvent<CompanionSignal>("portfolio:companion", { detail: { context, key, anchor } }));
+export function announceCompanion(context: Context, key: string, anchor?: Element | null, locate?: CompanionSignal["locate"], intent?: Intent) {
+  window.dispatchEvent(new CustomEvent<CompanionSignal>("portfolio:companion", { detail: { context, key, anchor, locate, intent } }));
+}
+
+export function screenCenter(element?: Element | null) {
+  const rect = element?.getBoundingClientRect();
+  if (rect?.width && rect.height) return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
 }
 
 const areas: [string, Area][] = [
@@ -16,8 +23,9 @@ const areas: [string, Area][] = [
   ["#about", "chapters"], ["#robotics", "robotics"], ["#notes", "notes"], ["#contact", "contact"], ["#hero", "hero"],
 ];
 
-const controls = "a[href],button,input,select,textarea,[tabindex],[role='tooltip']";
-const important = `[data-familiar-avoid],[data-familiar-protect],[data-familiar-yield],h1,h2,h3,p,figure,pre,${controls}`;
+const controls = "a[href],button,input,select,textarea,[role='tooltip'],[data-companion-critical]";
+const attention = "h1,[role='tooltip'],[data-github-tooltip][data-open],#studio-details,.atlas-inspector[data-selection],.chat-panel button,.chat-panel textarea";
+const important = `[data-familiar-avoid],[data-familiar-protect],[data-familiar-yield],h1,h2,h3,p,figure,pre,${attention},${controls}`;
 const fixed = ".mobile-header,.chat-window[open],#mobile-menu[open],[aria-modal='true'],.portfolio-content > :not(main) > button";
 const dialogContent = `h2,h3,p,.chat-heading,form,[aria-live]:not(.sr-only),${controls}`;
 
@@ -51,6 +59,7 @@ export function measureViewport(root: HTMLElement): Bounds {
 
 export function readProtection(sections: ReturnType<typeof mapSections>, viewport: Bounds, dialog?: HTMLDialogElement) {
   const rectangles: Bounds[] = [];
+  const critical: Bounds[] = [];
   const nodes = new Set<Element>();
   if (dialog) {
     for (const node of dialog.querySelectorAll(dialogContent)) nodes.add(node);
@@ -68,18 +77,30 @@ export function readProtection(sections: ReturnType<typeof mapSections>, viewpor
   }
 
   for (const node of nodes) {
+    if (node.matches("[data-atlas-marker]:not([data-visible])")) continue;
     const rect = node.getBoundingClientRect();
     if (!rect.width || !rect.height || rect.bottom <= viewport.top || rect.top >= viewport.bottom ||
         rect.right <= viewport.left || rect.left >= viewport.right) continue;
     if (node.matches(".mobile-header") && rect.height < 1) continue;
-    const space = node.matches(controls) ? 9 : 3;
-    rectangles.push({ left: rect.left - space, top: rect.top - space, right: rect.right + space, bottom: rect.bottom + space });
+    const fine = node.matches(controls) && !node.matches(".github-day[tabindex='-1']");
+    const space = fine ? 8 : 3;
+    const bounds = { left: rect.left - space, top: rect.top - space, right: rect.right + space, bottom: rect.bottom + space };
+    rectangles.push(bounds);
+    if (fine || node.matches(attention) || node.matches(fixed)) critical.push(bounds);
+    if (node.matches("[data-dot-portrait]")) {
+      critical.push({
+        left: rect.left + rect.width * .28, right: rect.left + rect.width * .72,
+        top: rect.top + rect.height * .14, bottom: rect.top + rect.height * .73,
+      });
+    }
   }
-  return rectangles;
+  return { rectangles, critical };
 }
 
 export function visibleFocus(signal: CompanionSignal, viewport: Bounds): Point | undefined {
-  if (!signal.anchor) return signal.look;
+  const target = signal.locate?.() ?? signal.look;
+  if (target && target.x >= viewport.left && target.x <= viewport.right && target.y >= viewport.top && target.y <= viewport.bottom) return target;
+  if (!signal.anchor) return;
   if (!signal.anchor.isConnected) return;
   const rect = signal.anchor.getBoundingClientRect();
   if (!rect.width || !rect.height || rect.bottom <= viewport.top || rect.top >= viewport.bottom ||
@@ -88,6 +109,36 @@ export function visibleFocus(signal: CompanionSignal, viewport: Bounds): Point |
     x: (Math.max(rect.left, viewport.left) + Math.min(rect.right, viewport.right)) / 2,
     y: (Math.max(rect.top, viewport.top) + Math.min(rect.bottom, viewport.bottom)) / 2,
   };
+}
+
+const landmarks: Record<Area, string[]> = {
+  hero: ["[data-dot-portrait]", "#hero .hero-title-block", "#hero .hero-actions", "#hero .hero-deck"],
+  studio: ["[data-studio-stage]", "#studio-details", "#research-studio [data-inspect][aria-pressed='true']"],
+  github: ["#github .github-calendar-viewport", "#github [aria-pressed='true'][data-github-cell]"],
+  work: ["#work .project-scene", "#work .project-sticky"],
+  knowledge: ["#knowledge-map", "#knowledge [data-selection]", "#knowledge .atlas-toolbar"],
+  chapters: ["[data-chapters] [aria-current='step'] [data-chapter-marker]", "[data-chapters]", "#about h2"],
+  robotics: ["#thriveforce-robot [data-linked='true'] [data-companion-pin]", "#thriveforce-robot circle:has(animateMotion)", "#thriveforce-robot", "#thriveforce-topic"],
+  notes: ["#notes .rule-item", "#notes h2"],
+  contact: ["#contact .contact-actions", "#contact h2"],
+  project: [".case-study-visual", "[data-technical-flow] [aria-pressed='true']", "main h1"],
+};
+
+export function visibleLandmark(area: Area, viewport: Bounds, variation = 0) {
+  const selectors = landmarks[area];
+  for (let i = 0; i < selectors.length; i++) {
+    const nodes = document.querySelectorAll(selectors[(variation + i) % selectors.length]);
+    for (const anchor of nodes) {
+      const bounds = anchor.getBoundingClientRect();
+      if (bounds.width < 1 || bounds.height < 1 || bounds.bottom < viewport.top + 35 || bounds.top > viewport.bottom - 35 ||
+        bounds.right < viewport.left || bounds.left > viewport.right) continue;
+      // Favor the rim of large visualizations, keeping the focal point clear.
+      const fraction = bounds.width > 220 ? (variation % 3 === 1 ? .24 : .76) : .5;
+      const look = { x: bounds.left + bounds.width * fraction, y: bounds.top + bounds.height * .42 };
+      if (look.y < viewport.top || look.y > viewport.bottom) return { anchor };
+      return { anchor, look };
+    }
+  }
 }
 
 export function activeModal() {
