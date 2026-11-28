@@ -11,8 +11,8 @@ const sizes = "(min-width: 60rem) 48vw, 88vw";
 const topics = [
   {
     id: "chassis", label: "Chassis", title: "Mechanical architecture",
-    detail: "The exterior CAD places the top plate, side assemblies and wheels in a single assembly. The shared model makes it possible to review fit and component packaging within the compact body envelope before fabrication.",
-    facts: [["CAD reference", "Top plate and side assemblies"], ["Design constraint", "Available space within the body envelope"]],
+    detail: "The documented modular layout is visible in the exterior CAD through the top plate, side assemblies and wheels. Reviewing them together makes the shared space and fit constraints explicit before fabrication.",
+    facts: [["Architecture", "Modular assembly"], ["CAD reference", "Top plate and side assemblies"]],
     point: [516, 213], bend: "260 532 343 296",
   },
   {
@@ -23,14 +23,14 @@ const topics = [
   },
   {
     id: "analysis", label: "Analysis", title: "Structural analysis",
-    detail: "Static finite element analysis estimates how a model responds to specified loads and supports. Stress, displacement and safety factor answer different questions. Their interpretation depends on the constraints and material assumptions in the study.",
+    detail: "The project documents a Fusion 360 static stress study. Its results describe the response to the modeled loads, supports and materials. Physical validation requires separate test evidence.",
     facts: [["Von Mises stress", "Equivalent stress under a modeled load"], ["Displacement", "Predicted deflection"], ["Safety factor", "Margin against the selected material limit"]],
     point: [405, 160], bend: "498 448 398 341",
   },
   {
     id: "fabrication", label: "Build", title: "Fabrication and assembly",
-    detail: "The CAD assembly provides a shared reference between design and fabrication. The engineering review brings part fit, material availability and lead times into the same discussion as the next design iteration.",
-    facts: [["CAD reference", "Exterior side assembly"], ["Team workflow", "CAD, procurement, fabrication and fit review"]],
+    detail: "The project documentation records CNC machining as part of fabrication. The CAD assembly gives design and fabrication a shared reference for reviewing fit alongside sourcing and lead times.",
+    facts: [["Manufacturing", "CNC machining documented"], ["Team workflow", "CAD, procurement, fabrication and fit review"]],
     point: [597, 384], bend: "697 520 646 470",
   },
 ] as const;

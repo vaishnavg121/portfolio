@@ -15,6 +15,7 @@ export function ThriveForceSection() {
             <p>Velociraptor is a competition robot developed by Team ThriveForce at BITS Pilani, Hyderabad Campus. The project brings mechanical assembly design, structural analysis and fabrication into one engineering workflow.</p>
             <dl className={styles.facts} aria-label="Velociraptor project facts">
               <div><dt>Recorded weight</dt><dd>3 lb</dd></div>
+              <div><dt>Design platform</dt><dd>Autodesk Fusion 360</dd></div>
               <div><dt>Design work</dt><dd>Mechanical CAD and structural FEA</dd></div>
             </dl>
           </header>
