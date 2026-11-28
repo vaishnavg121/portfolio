@@ -1,5 +1,6 @@
 "use client";
 
+import { announceCompanion } from "@/components/companion/companion-scene";
 import { useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { MoveRight } from 'lucide-react';
 import Link from 'next/link';
@@ -110,10 +111,11 @@ export const HeroCards = () => {
   const active = hovered ?? focused ?? selected;
   const compactActive = active ?? 0;
 
-  const selectCard = (index: number) => {
+  const selectCard = (index: number, anchor?: Element) => {
     setHovered(null);
     setFocused(null);
     setSelected(index);
+    if (anchor) announceCompanion("card", CARDS[index].id, anchor);
   };
 
   const startTouch = (event: PointerEvent<HTMLElement>) => {
@@ -205,7 +207,7 @@ export const HeroCards = () => {
                 setFocused(index);
               }
             }}
-            onClick={() => selectCard(index)}
+            onClick={event => selectCard(index, event.currentTarget)}
           />
           <Link
             className="hero-card-open"
@@ -217,7 +219,8 @@ export const HeroCards = () => {
                 setFocused(index);
               }
             }}
-            onClick={() => {
+            onClick={event => {
+              announceCompanion("card", card.id, event.currentTarget);
               setHovered(null);
               setFocused(null);
             }}

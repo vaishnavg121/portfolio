@@ -1,5 +1,6 @@
 "use client";
 
+import { announceCompanion } from "@/components/companion/companion-scene";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import gsap from "gsap";
@@ -47,6 +48,7 @@ function ProjectAction({ project }: { project: Project }) {
   return (
     <MagneticEffect intensity={0.08}>
       <Link href={`/work/${project.slug}`} data-cursor="VIEW" aria-label={"View project: " + project.title}
+        onClick={event => announceCompanion("project", project.slug, event.currentTarget)}
         className="project-action portfolio-text-link font-mono text-xs uppercase tracking-wide">
         <span className="portfolio-link-label">View Project</span>
         <MoveRight className="portfolio-link-arrow" aria-hidden="true" />
@@ -116,6 +118,7 @@ export const SelectedWork = () => {
   const goToSlide = (index: number) => {
     const track = carousel.current;
     if (!track) return;
+    announceCompanion("work", PROJECTS[index].slug, section.current);
     track.scrollTo({ left: index * slideStride.current, behavior: reduceMotion ? "instant" : "smooth" });
   };
 

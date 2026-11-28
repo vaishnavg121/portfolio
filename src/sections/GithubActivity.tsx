@@ -1,5 +1,6 @@
 "use client";
 
+import { announceCompanion } from "@/components/companion/companion-scene";
 import { AtmosphereFilaments } from "@/components/AtmosphereFilaments";
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
@@ -237,13 +238,6 @@ function ContributionCalendar({ calendar }: { calendar: GithubCalendarData }) {
     return scene.current?.hit(event.clientX - bounds.left, event.clientY - bounds.top, event.pointerType !== "mouse") ?? -1;
   }
 
-  const companion = useCallback((index: number) => {
-    const target = buttons.current[index];
-    if (target) window.dispatchEvent(new CustomEvent("companionInteract", {
-      detail: { type: "github-cell-hover", data: columns[index].day, target },
-    }));
-  }, [columns]);
-
   function clearHover() {
     lean.current = { x: 0, y: 0 };
     setHovered(-1);
@@ -251,8 +245,9 @@ function ContributionCalendar({ calendar }: { calendar: GithubCalendarData }) {
   }
 
   const toggle = useCallback((index: number) => {
+    announceCompanion("github", columns[index].day.date, buttons.current[index]);
     setSelected(current => current === index ? -1 : index);
-  }, []);
+  }, [columns]);
 
   const focusDay = useCallback((index: number) => {
     const element = viewport.current, marker = buttons.current[index];
@@ -280,7 +275,6 @@ function ContributionCalendar({ calendar }: { calendar: GithubCalendarData }) {
       onMouseEnter={() => {
         if (!sculpted) {
           setHovered(index);
-          companion(index);
         }
       }}
       onMouseLeave={() => { if (!sculpted) setHovered(-1); }}
@@ -290,7 +284,7 @@ function ContributionCalendar({ calendar }: { calendar: GithubCalendarData }) {
         event.preventDefault();
         focusDay(next);
       }} />;
-  }), [columns, companion, focusDay, focused, last, sculpted, selected, toggle]);
+  }), [columns, focusDay, focused, last, sculpted, selected, toggle]);
 
   const monthLabels = useMemo(() => contributionMonths(weeks).map(({ date, week }) => (
     <span className="github-month" key={date} data-month-date={date} style={{ "--week": week } as CSSProperties}
@@ -320,7 +314,6 @@ function ContributionCalendar({ calendar }: { calendar: GithubCalendarData }) {
                 };
                 if (index !== hovered) {
                   setHovered(index);
-                  if (index >= 0) companion(index);
                 }
                 scene.current?.emphasize(index < 0 ? keyboard : index, selected, lean.current.x, lean.current.y);
               }}

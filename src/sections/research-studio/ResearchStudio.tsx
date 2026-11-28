@@ -1,5 +1,6 @@
 "use client";
 
+import { announceCompanion } from "@/components/companion/companion-scene";
 import { AtmosphereFilaments } from "@/components/AtmosphereFilaments";
 
 import { useEffect, useRef, useState } from "react";
@@ -96,19 +97,22 @@ export function ResearchStudio() {
     if (ready) runtime.current?.tune(channel);
   }, [channel, ready]);
 
-  function inspect(id: StudioStationId | StudioObjectId) {
+  function inspect(id: StudioStationId | StudioObjectId, trigger?: HTMLElement) {
     if (id === focused || id === object) return;
+    announceCompanion("studio", id, trigger ?? canvas.current);
     setView(Object.hasOwn(studioObjects,id)
       ? {kind:"object",id:id as StudioObjectId}
       : {kind:"station",id:id as StudioStationId});
   }
 
   function guide(id: ScenarioId) {
+    announceCompanion("studio", id, canvas.current);
     setActivity(null);
     setView({kind:"connection",id,run:++run.current});
   }
 
   function reset() {
+    announceCompanion("studio", "overview", canvas.current);
     setView(overview);
     setHover(null);
     runtime.current?.highlight(null);
@@ -216,7 +220,7 @@ export function ResearchStudio() {
             data-related={connection && (studioScenarios[connection].pair as readonly StudioStationId[]).includes(bay.id) ? "" : undefined}
             aria-label={`Inspect ${stationDetails[bay.id].control}`}
             aria-expanded={focused === bay.id} aria-controls={focused === bay.id ? "studio-details" : undefined}
-            onClick={() => inspect(bay.id)}>
+            onClick={event => inspect(bay.id, event.currentTarget)}>
             <span aria-hidden />{stationDetails[bay.id].control}
           </button>
         ))}
@@ -227,7 +231,7 @@ export function ResearchStudio() {
           {(Object.keys(studioObjects) as StudioObjectId[]).map(id => (
             <button key={id} className={styles.detailConnection} type="button" data-object={id} aria-pressed={id === object}
               aria-controls={id === object ? "studio-details" : undefined}
-              onClick={event => {lastObjectControl.current = event.currentTarget; inspect(id);}}>{studioObjects[id].title}</button>
+              onClick={event => {lastObjectControl.current = event.currentTarget; inspect(id, event.currentTarget);}}>{studioObjects[id].title}</button>
           ))}
         </div>
       </details>

@@ -1,5 +1,6 @@
 "use client";
 
+import { announceCompanion } from "@/components/companion/companion-scene";
 import Image from "next/image";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import styles from "./ThriveForceWorkflow.module.css";
@@ -89,6 +90,7 @@ export function ThriveForceExhibit() {
   const visibleMode = lines === "ready" ? requestedMode : "solid";
 
   function select(index: number) {
+    announceCompanion("robotics", topics[index].id, diagram.current?.querySelectorAll("[data-companion-pin]")[index]);
     setActive(index);
     if (mode === "solid") setMode("inspect");
   }
@@ -156,7 +158,7 @@ export function ThriveForceExhibit() {
                     <path className={styles.route} d={route} vectorEffect="non-scaling-stroke" />
                     {selected && <path className={styles.trace} d={route} pathLength="100" vectorEffect="non-scaling-stroke" />}
                     <circle className={styles.dock} cx={dock} cy="580" r="4.1" vectorEffect="non-scaling-stroke" />
-                    <circle className={styles.pin} cx={item.point[0]} cy={item.point[1]} r="4.6" vectorEffect="non-scaling-stroke" />
+                    <circle className={styles.pin} cx={item.point[0]} cy={item.point[1]} r="4.6" vectorEffect="non-scaling-stroke" data-companion-pin />
                     {selected && moving && <circle className={styles.signal} r="4.4">
                       <animateMotion path={route} dur="2.5s" repeatCount="indefinite" />
                     </circle>}
@@ -176,7 +178,7 @@ export function ThriveForceExhibit() {
           ))}
         </div>
       </div>
-      <div id="thriveforce-topic" className={styles.readout} data-motion={moving ? "on" : "off"}>
+      <div id="thriveforce-topic" className={styles.readout} data-familiar-protect data-motion={moving ? "on" : "off"}>
         <span className="sr-only" aria-live="polite">{topics[active].title}</span>
         {topics.map((item, index) => (
           <div key={item.id} className={styles.panel} aria-hidden={index !== presented}>
