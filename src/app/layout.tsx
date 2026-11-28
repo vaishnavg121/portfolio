@@ -46,6 +46,12 @@ const entryBootstrap = `(() => {
     (${process.env.NODE_ENV === "development"} && new URLSearchParams(location.search).get("entry") === "off")) return;
   const root = document.documentElement;
   const dismissEvents = ["pointerdown", "keydown", "pagehide"];
+  const begin = (event) => {
+    if (event.target.id !== "portfolio-entry") return;
+    clearTimeout(timeout);
+    timeout = setTimeout(release, 1450);
+    document.removeEventListener("animationstart", begin);
+  };
   const complete = (event) => {
     if (event.target.id === "portfolio-entry") release();
   };
@@ -55,12 +61,14 @@ const entryBootstrap = `(() => {
     delete root.dataset.entryPending;
     clearTimeout(timeout);
     for (const type of dismissEvents) window.removeEventListener(type, release);
+    document.removeEventListener("animationstart", begin);
     document.removeEventListener("animationend", complete);
     document.removeEventListener("visibilitychange", visibility);
     preference.removeEventListener("change", motion);
   };
-  const timeout = setTimeout(release, 1580);
+  let timeout = setTimeout(release, 1800);
   for (const type of dismissEvents) window.addEventListener(type, release, {passive:true});
+  document.addEventListener("animationstart", begin);
   document.addEventListener("animationend", complete);
   document.addEventListener("visibilitychange", visibility);
   preference.addEventListener("change", motion);
@@ -79,7 +87,7 @@ export default function RootLayout({
       className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} ${caveat.variable} antialiased`}
     >
       <head>
-        <style>{":where(#portfolio-entry){display:none}"}</style>
+        <style>{":where(html[data-entry-pending]){background-color:var(--background,#100e0f)}:where(#portfolio-entry){display:none}"}</style>
         <script dangerouslySetInnerHTML={{ __html: entryBootstrap }} />
       </head>
       <body className="min-h-full bg-background text-text-primary flex flex-col selection:bg-accent-soft selection:text-accent">
