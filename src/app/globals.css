@@ -60,7 +60,7 @@
   --mascot-cream: #F5EDE3;
   --mascot-crimson: #B22234;
   --mascot-mist: #6B6B6B;
-  --z-familiar: 1;
+  --z-familiar: 80;
 }
 
 @theme inline {
@@ -100,20 +100,6 @@ body {
   flex: 1;
   flex-direction: column;
   isolation: isolate;
-}
-
-#familiar-root {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-familiar);
-  isolation: isolate;
-  pointer-events: none;
-}
-
-.companion-position[data-familiar-yielding] { opacity: .065; }
-
-.companion-position {
-  transform: translate3d(-200px, -200px, 0);
 }
 
 .portfolio-frame {

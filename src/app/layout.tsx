@@ -9,6 +9,7 @@ import { TouchFeedback } from "@/components/TouchFeedback";
 import { CompanionTester } from "@/components/companion/CompanionTester";
 import { PointerProvider, SystemRail } from "@/components/effects";
 import { Companion } from "@/components/companion";
+import "@/components/companion/companion.css";
 import { EntrySequence } from "@/sections/EntrySequence";
 
 const inter = Inter({
@@ -103,7 +104,7 @@ export default function RootLayout({
             <CompanionTester />
           </PointerProvider>
         </div>
-        <div id="familiar-root" aria-hidden="true">
+        <div id="familiar-root" popover="manual">
           <Companion />
         </div>
       </body>

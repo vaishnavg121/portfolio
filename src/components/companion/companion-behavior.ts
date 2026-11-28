@@ -25,6 +25,11 @@ const cues: Record<Context, Cue> = {
   nearby: { pose: "INSPECT", priority: 1, hold: 650, cooldown: 4250, travel: false },
 };
 
+const studioPoses: Record<string, CompanionState> = {
+  agentic: "READ", markets: "READ", television: "INSPECT", lounge: "SLEEP",
+};
+const directPoses: CompanionState[] = ["WAVE", "SURPRISED", "INSPECT"];
+
 export const passivePose: Record<Area, CompanionState> = {
   hero: "IDLE", studio: "IDLE", github: "IDLE", work: "IDLE", knowledge: "IDLE",
   chapters: "READ", robotics: "IDLE", notes: "READ", contact: "IDLE", project: "READ",
@@ -47,8 +52,8 @@ export class CompanionBehavior {
     if ((this.recent.get(id) ?? 0) > now) return null;
     for (const [name, until] of this.recent) if (until <= now) this.recent.delete(name);
     if (cue.cooldown) this.recent.set(id, now + cue.cooldown);
-    const direct: CompanionState[] = ["WAVE", "SURPRISED", "INSPECT"];
-    const pose = context === "direct" ? direct[this.directPose++ % direct.length] : cue.pose;
+    const pose = context === "direct" ? directPoses[this.directPose++ % directPoses.length]
+      : context === "studio" ? studioPoses[key] ?? cue.pose : cue.pose;
     this.active = { ...cue, pose, context, key: id, expires: now + cue.hold };
     return this.active;
   }
