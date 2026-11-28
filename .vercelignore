@@ -1,8 +1,2 @@
-# The ThriveForce exhibit uses two exterior artwork files in production.
-/public/assets/robotics/velociraptor/*
-!/public/assets/robotics/velociraptor/renders/
-!/public/assets/robotics/velociraptor/technical/
-/public/assets/robotics/velociraptor/renders/*
-!/public/assets/robotics/velociraptor/renders/velociraptor-main.png
-/public/assets/robotics/velociraptor/technical/*
-!/public/assets/robotics/velociraptor/technical/velociraptor-exterior-lines.webp
+# The public ThriveForce exhibit artwork is in public/assets/robotics/thriveforce.
+/public/assets/robotics/velociraptor/

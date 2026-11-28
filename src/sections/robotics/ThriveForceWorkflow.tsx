@@ -4,8 +4,8 @@ import Image from "next/image";
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import styles from "./ThriveForceWorkflow.module.css";
 
-const render = "/assets/robotics/velociraptor/renders/velociraptor-main.png";
-const outlines = "/assets/robotics/velociraptor/technical/velociraptor-exterior-lines.webp";
+const render = "/assets/robotics/thriveforce/velociraptor-main.png";
+const outlines = "/assets/robotics/thriveforce/velociraptor-exterior-lines.webp";
 const sizes = "(min-width: 60rem) 48vw, 88vw";
 
 const topics = [
