@@ -40,7 +40,7 @@
 .roles { display: grid; gap: .65rem; }
 .roles > div {
   display: grid;
-  grid-template-columns: 5.4rem minmax(0, 1fr);
+  grid-template-columns: clamp(6.25rem, 18vw, 9.75rem) minmax(0, 1fr);
   gap: .65rem;
   align-items: baseline;
 }
@@ -57,13 +57,6 @@
 }
 .context summary::-webkit-details-marker { display: none; }
 .context[open] summary svg { rotate: 180deg; }
-.context a {
-  display: inline-block;
-  padding-block: .55rem;
-  color: var(--accent-stone);
-  text-decoration: underline;
-  text-underline-offset: .22em;
-}
 
 @media (width >= 56rem) {
   .intro { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
