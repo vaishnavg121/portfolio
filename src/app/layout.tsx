@@ -78,7 +78,10 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} ${caveat.variable} antialiased`}
     >
-      <head><script dangerouslySetInnerHTML={{ __html: entryBootstrap }} /></head>
+      <head>
+        <style>{":where(#portfolio-entry){display:none}"}</style>
+        <script dangerouslySetInnerHTML={{ __html: entryBootstrap }} />
+      </head>
       <body className="min-h-full bg-background text-text-primary flex flex-col selection:bg-accent-soft selection:text-accent">
         <EntrySequence />
         <div className="portfolio-content">
