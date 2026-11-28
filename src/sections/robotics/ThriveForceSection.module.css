@@ -14,7 +14,7 @@
 
 .intro { grid-area: intro; }
 .intro h2 { margin-block: .65rem 1rem; }
-.intro > p:not(.role), .inspection > p, .readout p, .context p {
+.intro > p:not(.role), .readout p, .context p, .teamCopy > p {
   max-width: 40ch;
   color: var(--text-muted);
   line-height: 1.6;
@@ -33,17 +33,39 @@
   isolation: isolate;
   height: clamp(13rem, 41vw, 33rem);
   min-width: 0;
-  background: radial-gradient(ellipse 53% 43% at 53% 55%, var(--atmosphere-stone), transparent);
+  background: radial-gradient(ellipse 58% 41% at var(--light-x, 50%) 52%, var(--atmosphere-stone), transparent 86%);
+  perspective: 1050px;
+}
+.robotLayers {
+  position: absolute;
+  inset: 0 .65rem;
+  transform: rotateX(var(--robot-pitch, 0deg)) rotateY(var(--robot-yaw, 0deg));
+  transition: transform .22s var(--ease-reveal);
 }
 .visual img {
   object-fit: contain;
-  transition: opacity .28s var(--ease-reveal);
+  transition: opacity .32s var(--ease-reveal);
 }
-.wire { opacity: 0; }
+.visual .wire {
+  opacity: 0;
+  transition: opacity .34s var(--ease-reveal);
+}
 .visual[data-mode="wireframe"] .solid { opacity: .12; }
-.visual[data-mode="wireframe"] .wire { opacity: 1; }
+.visual[data-mode="wireframe"] .wire { opacity: 1; animation: reveal-robot .62s var(--ease-reveal) both; }
 .inspection { grid-area: inspection; align-self: start; min-width: 0; }
 .inspection h3 { font-family: var(--portfolio-display), sans-serif; font-size: 1.35rem; margin-bottom: .3rem; }
+.facts {
+  display: grid;
+  max-width: 24rem;
+  margin-top: .9rem;
+  gap: .45rem 1.25rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+}
+.facts dt {
+  color: var(--accent-stone);
+  font: .66rem/1.4 var(--portfolio-mono), monospace;
+}
+.facts dd { margin-top: .24rem; font-size: .92rem; color: var(--text-primary); }
 .controls { display: flex; flex-wrap: wrap; gap: .4rem; }
 .controls button { min-height: 44px; padding-inline: clamp(.65rem, 2vw, .9rem); }
 .controls button[aria-pressed="true"] {
@@ -69,6 +91,19 @@
 .context summary::-webkit-details-marker { display: none; }
 .context[open] summary svg { rotate: 180deg; }
 .context p { margin-top: .35rem; }
+.team {
+  display: grid;
+  gap: 1.05rem 2.2rem;
+  max-width: 74rem;
+  margin: clamp(3rem, 6vw, 6rem) auto 0;
+}
+.team h3 {
+  margin-top: .45rem;
+  font: 500 clamp(1.5rem, 2.6vw, 2.35rem)/1.12 var(--portfolio-display), sans-serif;
+  letter-spacing: -.032em;
+}
+.teamCopy > p { max-width: 55ch; }
+.teamCopy > p + p { margin-top: .7rem; }
 
 .workflow {
   max-width: 74rem;
@@ -133,12 +168,16 @@
     gap: 1.65rem clamp(2rem, 4vw, 5rem);
   }
   .intro { align-self: end; }
+  .team { grid-template-columns: minmax(15rem, .77fr) minmax(0, 1.23fr); }
   .workflow .readout { padding-inline: clamp(1rem, 4.8vw, 5rem); }
 }
 @media (prefers-reduced-motion: reduce) {
   .readout > div { animation: none; }
-  .visual img, .route { transition: none; }
+  .visual img, .visual .wire, .robotLayers, .route { transition: none; }
+  .robotLayers { transform: none; }
+  .visual[data-mode="wireframe"] .wire { animation: none; }
 }
+@keyframes reveal-robot { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 @keyframes thriveforce-in { from { opacity: 0; transform: translateY(5px); } }
 @keyframes sketch-edge {
   0%, 10% { stroke-dashoffset: 100; opacity: .35; }
