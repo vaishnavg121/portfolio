@@ -1,6 +1,6 @@
 "use client";
 
-import { announceCompanion } from "@/components/companion/companion-scene";
+import { announceCompanion, screenCenter } from "@/components/companion/companion-scene";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Crosshair, Hand, Minus, Plus, Search, X } from "lucide-react";
@@ -110,7 +110,11 @@ export const SkillsConstellation = () => {
   }, []);
 
   const choose = (next: Selection, keyboard = false, trigger?: HTMLElement) => {
-    announceCompanion("knowledge", next.id, trigger ?? stage.current);
+    announceCompanion("knowledge", next.id, trigger ?? stage.current, () => {
+      const key = CSS.escape(`${next.type}-${next.id}`);
+      return screenCenter(labels.current?.querySelector(`[data-atlas-marker="${key}"][data-visible]`)) ??
+        screenCenter(detail.current?.querySelector("h3"));
+    });
     if (trigger) returnFocus.current = trigger;
     setSelection(next);
     setMore(false);

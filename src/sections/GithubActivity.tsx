@@ -376,7 +376,10 @@ function ContributionCalendar({ calendar }: { calendar: GithubCalendarData }) {
               aria-pressed={!flat} onClick={() => { if (flat) { setFlat(false); clearHover(); } }}>3D</button>
           </div>}
           {(canInspect || inspecting) && <button type="button" className="github-latest tactile-quiet" aria-pressed={inspecting}
-            onClick={() => { setInspecting(value=>!value); setSelected(-1); clearHover(); }}>{inspecting ? "Full year" : "Inspect dates"}</button>}
+            onClick={() => {
+              announceCompanion("github", inspecting ? "overview" : "chronology", viewport.current);
+              setInspecting(value=>!value); setSelected(-1); clearHover();
+            }}>{inspecting ? "Full year" : "Inspect dates"}</button>}
           {inspecting && <button type="button" className="github-latest tactile-quiet" aria-label="Show latest contributions"
             onClick={() => viewport.current?.scrollTo({
               left: viewport.current.scrollWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",

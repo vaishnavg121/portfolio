@@ -99,7 +99,7 @@ export function ResearchStudio() {
 
   function inspect(id: StudioStationId | StudioObjectId, trigger?: HTMLElement) {
     if (id === focused || id === object) return;
-    announceCompanion("studio", id, trigger ?? canvas.current);
+    announceCompanion("studio", id, trigger ?? canvas.current, () => runtime.current?.companionFocus(id));
     setView(Object.hasOwn(studioObjects,id)
       ? {kind:"object",id:id as StudioObjectId}
       : {kind:"station",id:id as StudioStationId});

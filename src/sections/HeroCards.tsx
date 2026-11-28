@@ -136,7 +136,8 @@ export const HeroCards = () => {
 
     wasSwipe.current = true;
     const next = compactActive + (dx < 0 ? 1 : -1);
-    selectCard(Math.max(0, Math.min(CARDS.length - 1, next)));
+    const index = Math.max(0, Math.min(CARDS.length - 1, next));
+    if (index !== compactActive) selectCard(index, event.currentTarget.querySelectorAll(".hero-card")[index]);
   };
 
   return (

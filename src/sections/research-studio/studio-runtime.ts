@@ -127,6 +127,14 @@ export function startStudio(
   const emphasis = { learning: 0, agentic: 0, markets: 0, software: 0 };
   const still = params.get("still") === "1";
   const glancePoint = new Vector3();
+  function companionFocus(id: Hit) {
+    glancePoint.copy(isObject(id) ? interior.centers[id] : network.stationPoint(id)).project(camera);
+    const bounds = canvas.getBoundingClientRect();
+    return {
+      x: bounds.left + (1 + Math.max(-.94, Math.min(.94, glancePoint.x))) * bounds.width * .5,
+      y: bounds.top + (1 - Math.max(-.94, Math.min(.94, glancePoint.y))) * bounds.height * .5,
+    };
+  }
   let glance: Hit | null = null;
   let ambient = 0, activityKey = "";
   let priorTransfer: string | null = null;
@@ -281,10 +289,10 @@ export function startStudio(
     pose();
     interior.animate(paused ? 0 : ambient,object,highlighted && isObject(highlighted) ? highlighted : null,channel,lean);
     if (glance && !paused) {
-      glancePoint.copy(isObject(glance) ? interior.centers[glance] : network.stationPoint(glance)).project(camera);
-      const bounds = canvas.getBoundingClientRect();
-      const x = bounds.left + (1 + Math.max(-.9,Math.min(.9,glancePoint.x))) * bounds.width * .5;
-      window.dispatchEvent(new CustomEvent("companionInteract",{detail:{type:"studio-glance",data:{x}}}));
+      window.dispatchEvent(new CustomEvent("companionInteract", { detail: {
+        type: "studio-glance",
+        data: { ...companionFocus(glance), key: activity, guided: selection.kind === "connection" },
+      } }));
     }
     glance = null;
     const moving = zoom !== desired || offset !== wantedOffset || depth !== preferredDepth || !target.equals(destination) || !view.equals(destinationView);
@@ -366,6 +374,7 @@ export function startStudio(
   });
 
   return {
+    companionFocus,
     visible(next: boolean) {
       visible = next;
       if (visible) request();

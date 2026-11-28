@@ -1,6 +1,6 @@
 "use client";
 
-import { announceCompanion } from "@/components/companion/companion-scene";
+import { announceCompanion, screenCenter } from "@/components/companion/companion-scene";
 import Image from "next/image";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import styles from "./ThriveForceWorkflow.module.css";
@@ -89,8 +89,9 @@ export function ThriveForceExhibit() {
   const requestedMode = preview !== null && mode === "solid" ? "inspect" : mode;
   const visibleMode = lines === "ready" ? requestedMode : "solid";
 
-  function select(index: number) {
-    announceCompanion("robotics", topics[index].id, diagram.current?.querySelectorAll("[data-companion-pin]")[index]);
+  function select(index: number, button: HTMLButtonElement) {
+    announceCompanion("robotics", topics[index].id, button,
+      () => screenCenter(diagram.current?.querySelectorAll("[data-companion-pin]")[index]));
     setActive(index);
     if (mode === "solid") setMode("inspect");
   }
@@ -174,7 +175,7 @@ export function ThriveForceExhibit() {
             <button key={item.id} className="portfolio-control" type="button" aria-pressed={active === index}
               aria-controls="thriveforce-topic" data-preview={preview === index}
               onPointerEnter={(event) => { if (event.pointerType === "mouse") setPreview(index); }}
-              onClick={() => select(index)}>{item.label}</button>
+              onClick={event => select(index, event.currentTarget)}>{item.label}</button>
           ))}
         </div>
       </div>

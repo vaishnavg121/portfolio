@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, type CSSProperties } from "react";
+import { announceCompanion } from "@/components/companion/companion-scene";
 import { technicalFlows } from "./technical-flows";
 import "./technical-flow.css";
 
@@ -19,7 +20,10 @@ export function TechnicalFlow({ id }: { id: keyof typeof technicalFlows }) {
               {lane.map(([label],stepIndex) => (
                 <li key={label}>
                   <button type="button" className="technical-step" aria-pressed={laneIndex===selected.lane && stepIndex===selected.step}
-                    aria-controls={uid+"-detail"} onClick={() => setSelected({lane:laneIndex,step:stepIndex})}>
+                    aria-controls={uid+"-detail"} onClick={event => {
+                      setSelected({lane:laneIndex,step:stepIndex});
+                      announceCompanion("project", id + ":" + label, event.currentTarget);
+                    }}>
                     <span className="technical-port" aria-hidden />{label}
                   </button>
                 </li>

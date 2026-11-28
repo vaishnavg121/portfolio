@@ -103,12 +103,16 @@ export const SelectedWork = () => {
     media.add(editorialQuery, () => {
       const cards = carousel.current ? Array.from(carousel.current.children) : [];
       cards.forEach((card, index) => {
+        const inspect = () => {
+          setActiveIndex(index);
+          announceCompanion("work", PROJECTS[index].slug, card.querySelector(".project-scene"), undefined, "arrival");
+        };
         ScrollTrigger.create({
           trigger: card,
           start: "top 62%",
           end: "bottom 50%",
-          onEnter: () => setActiveIndex(index),
-          onEnterBack: () => setActiveIndex(index),
+          onEnter: inspect,
+          onEnterBack: inspect,
         });
       });
     }, section);
@@ -118,7 +122,7 @@ export const SelectedWork = () => {
   const goToSlide = (index: number) => {
     const track = carousel.current;
     if (!track) return;
-    announceCompanion("work", PROJECTS[index].slug, section.current);
+    announceCompanion("work", PROJECTS[index].slug, track.children[index]?.querySelector(".project-scene"));
     track.scrollTo({ left: index * slideStride.current, behavior: reduceMotion ? "instant" : "smooth" });
   };
 
@@ -155,6 +159,8 @@ export const SelectedWork = () => {
               if (currentSlide.current !== next) {
                 currentSlide.current = next;
                 setSlide(next);
+                if (PROJECTS[next]) announceCompanion("work", PROJECTS[next].slug,
+                  event.currentTarget.children[next]?.querySelector(".project-scene"), undefined, "arrival");
               }
             }}>
             {PROJECTS.map((project, index) => {
