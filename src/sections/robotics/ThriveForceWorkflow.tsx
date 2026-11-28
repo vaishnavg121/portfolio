@@ -98,7 +98,7 @@ export function ThriveForceWorkflow() {
               })}
             </svg>
           </figure>
-          <div className={styles.topics} role="group" aria-label="Explore engineering topics" data-familiar-protect>
+          <div className={styles.topics} role="group" aria-label="Explore engineering topics" data-familiar-protect data-familiar-yield>
             {topics.map((item, index) => (
               <button key={item.id} className="portfolio-control" type="button" aria-pressed={active === index}
                 aria-controls="thriveforce-topic" onClick={() => setActive(index)}>{item.label}</button>

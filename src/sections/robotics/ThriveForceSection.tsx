@@ -49,7 +49,8 @@ export function ThriveForceSection() {
                   fill sizes={sizes} onLoad={() => setWireframeReady(true)} />
               </div>
             </figure>
-            <div className={`${styles.controls} ${styles.modes}`} role="group" aria-label="Robot appearance">
+            <div className={`${styles.controls} ${styles.modes}`} role="group" aria-label="Robot appearance"
+              data-familiar-protect data-familiar-yield>
               <button className="portfolio-control" type="button" aria-pressed={mode === "solid"} aria-controls="thriveforce-robot"
                 onClick={() => setMode("solid")}>Solid</button>
               <button className="portfolio-control" type="button" aria-pressed={mode === "wireframe"} aria-controls="thriveforce-robot"
