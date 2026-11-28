@@ -9,6 +9,7 @@ import { TouchFeedback } from "@/components/TouchFeedback";
 import { CompanionTester } from "@/components/companion/CompanionTester";
 import { PointerProvider, SystemRail } from "@/components/effects";
 import { Companion } from "@/components/companion";
+import { EntrySequence } from "@/sections/EntrySequence";
 
 const inter = Inter({
   variable: "--portfolio-sans",
@@ -40,24 +41,30 @@ export const viewport: Viewport = {
 };
 
 const entryBootstrap = `(() => {
-  if (location.pathname !== "/" || location.hash || document.hidden ||
-    matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const debug = ${process.env.NODE_ENV === "development"} && new URLSearchParams(location.search).get("entry");
-  if (debug === "off") return;
-  try {
-    if (!debug && sessionStorage.getItem("portfolio-signature-v1")) return;
-    if (!debug) sessionStorage.setItem("portfolio-signature-v1", "1");
-  } catch { return; }
+  const preference = matchMedia("(prefers-reduced-motion: reduce)");
+  if (document.hidden || preference.matches ||
+    (${process.env.NODE_ENV === "development"} && new URLSearchParams(location.search).get("entry") === "off")) return;
   const root = document.documentElement;
-  root.dataset.entryPending = String(performance.now());
+  const dismissEvents = ["pointerdown", "keydown", "pagehide"];
+  const complete = (event) => {
+    if (event.target.id === "portfolio-entry") release();
+  };
+  const visibility = () => { if (document.hidden) release(); };
+  const motion = () => { if (preference.matches) release(); };
   const release = () => {
     delete root.dataset.entryPending;
-    for (const type of ["pointerdown","keydown","scroll","visibilitychange"])
-      window.removeEventListener(type, release);
+    clearTimeout(timeout);
+    for (const type of dismissEvents) window.removeEventListener(type, release);
+    document.removeEventListener("animationend", complete);
+    document.removeEventListener("visibilitychange", visibility);
+    preference.removeEventListener("change", motion);
   };
-  for (const type of ["pointerdown","keydown","scroll","visibilitychange"])
-    window.addEventListener(type, release, {passive:true});
-  setTimeout(release, 1380);
+  const timeout = setTimeout(release, 1580);
+  for (const type of dismissEvents) window.addEventListener(type, release, {passive:true});
+  document.addEventListener("animationend", complete);
+  document.addEventListener("visibilitychange", visibility);
+  preference.addEventListener("change", motion);
+  root.dataset.entryPending = "";
 })();`;
 
 export default function RootLayout({
@@ -73,6 +80,7 @@ export default function RootLayout({
     >
       <head><script dangerouslySetInnerHTML={{ __html: entryBootstrap }} /></head>
       <body className="min-h-full bg-background text-text-primary flex flex-col selection:bg-accent-soft selection:text-accent">
+        <EntrySequence />
         <div className="portfolio-content">
           <PointerProvider>
             <CustomCursor />
