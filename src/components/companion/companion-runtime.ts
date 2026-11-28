@@ -387,13 +387,18 @@ export function mountCompanion(root: HTMLElement, element: HTMLElement, hit: HTM
     hovered = node;
     window.clearTimeout(hoverTimer);
     const direct = node === hit;
-    hoverTimer = window.setTimeout(() => {
-      if (hovered !== node || !node.isConnected || scrolling) return;
+    function inspect() {
+      if (hovered !== node || !node?.isConnected) return;
+      if (scrolling) {
+        hoverTimer = window.setTimeout(inspect, 160);
+        return;
+      }
       const context = direct ? "nearby" : node.matches(".hero-card") ? "card" : node.matches(".rule-item") ? "notes" : "portrait";
       const key = direct ? "character" : node.querySelector("[aria-label]")?.getAttribute("aria-label") ?? context;
       const locate = context === "portrait" ? () => portraitRim(node, pointer ?? event) : undefined;
       acknowledge({ context, key, anchor: node, locate, intent: "hover" });
-    }, direct ? 80 : 430);
+    }
+    hoverTimer = window.setTimeout(inspect, direct ? 80 : 430);
   }
 
   function leave(event: PointerEvent) {
