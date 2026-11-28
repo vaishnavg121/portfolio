@@ -183,7 +183,7 @@ export function ResearchStudio() {
         {card && <motion.aside key="studio-details" id="studio-details" aria-labelledby="studio-card-title" className={styles.details}
           initial={reducedMotion ? false : {opacity:0,y:7,scale:.987}} animate={{opacity:1,y:0,scale:1}}
           exit={reducedMotion ? undefined : {opacity:0,y:3,transition:{duration:.12}}}
-          transition={reducedMotion ? {duration:0} : {type:"spring",stiffness:385,damping:33}}
+          transition={reducedMotion ? {duration:0} : {duration:.18,ease:[.22,.7,.25,1]}}
           data-familiar-protect data-familiar-yield>
           <div className={styles.cardHeading}>
             <h3 id="studio-card-title">{card.title}</h3>

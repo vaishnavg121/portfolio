@@ -13,7 +13,8 @@ import { roboticsStation } from "./station-robotics";
 import { createStudioDirector, portStation, studioScenarios, type StudioActivity, type StudioObjectId, type StudioView } from "./studio-choreography";
 import { studioNetwork } from "./studio-network";
 import { studioInterior, studioObjectIds } from "./studio-interior";
-import { desktopStudioFit, type PanelSide } from "./studio-camera";
+import { desktopStudioFit, studioCameraStep, type PanelSide } from "./studio-camera";
+import { studioPixelRatio } from "./studio-resolution";
 
 export function startStudio(
   canvas: HTMLCanvasElement,
@@ -115,7 +116,10 @@ export function startStudio(
   let panelWidth = 0, offset = 0;
   let fixedView: Vector4 | null = null, fixedTarget: Vector3 | null = null;
   let wantedOffset = 0;
+  let cameraStarted = 0, cameraDuration = 340, cameraProgress = 1;
   let width = 0, height = 0, frame = 0, timer = 0, last = 0, visible = false, first = true;
+  let bufferWidth = 0, bufferHeight = 0, bufferRatio = 0, slowFrames = 0, constrained = false;
+  let inspectionQuality = false;
   let selection: StudioView = {kind:"overview"};
   let highlighted: Hit | null = null;
   let zoom = 0, lean = 0, wantedLean = 0, depth = 12.4, stage = -1;
@@ -169,9 +173,11 @@ export function startStudio(
     const angle = selection.kind === "station" ? views[selection.id]
       : selection.kind === "object" ? objectViews[selection.id] : pairFrame[selection.id];
     const proposedDepth = selection.kind === "object" && selection.id === "lounge" ? -2.6 : 12.4;
-    const fit = desktopStudioFit(box,fittingEye.set(angle.z,angle.w,proposedDepth),width,height,panel,panelWidth);
+    const coverage = selection.kind === "connection" ? { horizontal: .86, vertical: .60 }
+      : selection.kind === "object" ? { horizontal: .70, vertical: .78 } : undefined;
+    const fit = desktopStudioFit(box,fittingEye.set(angle.z,angle.w,proposedDepth),width,height,panel,panelWidth,coverage);
     fixedTarget = box.getCenter(new Vector3());
-    const roomContext = selection.kind === "object" ? 7.45 : 8.15;
+    const roomContext = selection.kind === "connection" ? 8.15 : angle.x;
     fixedView = new Vector4(Math.max(fit.span,roomContext),0,angle.z,angle.w);
     wantedOffset = fit.offset;
   }
@@ -187,11 +193,21 @@ export function startStudio(
     if (frame) cancelAnimationFrame(frame);
     if (timer) window.clearTimeout(timer);
     frame = timer = last = 0;
+    slowFrames = 0;
   }
 
   function onVisibility() {
     if (document.hidden) suspend();
     else request();
+  }
+
+  function sizeBuffer() {
+    const ratio = studioPixelRatio(width, height, window.devicePixelRatio || 1, desktop.matches, inspectionQuality, constrained);
+    if (bufferWidth === width && bufferHeight === height && bufferRatio === ratio) return;
+    bufferWidth = width;
+    bufferHeight = height;
+    bufferRatio = ratio;
+    renderer.setDrawingBufferSize(width, height, ratio);
   }
 
   function paint(now: number) {
@@ -223,10 +239,16 @@ export function startStudio(
       }
     }
     network.update(active,paused && connection ? connection : undefined,seconds);
-    const ease = paused ? 1 : 1 - Math.exp(-elapsed / (desktop.matches ? 52 : 120));
+    const damp = paused ? 1 : 1 - Math.exp(-elapsed / (desktop.matches ? 52 : 120));
+    let ease = damp;
+    if (desktop.matches) {
+      const interpolation = studioCameraStep(cameraProgress, paused ? cameraDuration : now - cameraStarted, cameraDuration);
+      cameraProgress = interpolation.progress;
+      ease = interpolation.step;
+    }
     const desired = focus || object || connection ? 1 : 0;
     zoom += (desired - zoom) * ease;
-    lean += (wantedLean - lean) * ease;
+    lean += (wantedLean - lean) * damp;
     const preferredDepth = object === "lounge" ? -2.6 : 12.4;
     depth += (preferredDepth-depth)*ease;
     if (Math.abs(preferredDepth-depth)<.02) depth=preferredDepth;
@@ -243,7 +265,7 @@ export function startStudio(
       const detailed = focus === id || (beat?.kind === "process" && beat.at === id && !!active?.guided);
       const awake = focus === id ? 1 : clock.signal === "shared" ? (active?.guided ? .89 : .47) : 0;
       const cue = Math.max(awake,highlighted === id ? .69 : 0,network.emission[id] * .93);
-      emphasis[id] += (cue - emphasis[id]) * ease;
+      emphasis[id] += (cue - emphasis[id]) * damp;
       const phase = stations[id].animate(clock.time,emphasis[id],paused,detailed,clock.signal,ambient);
       if (probe) canvas.setAttribute(`data-phase-${id}`,String(phase));
       if (focus === id && stage !== phase) {
@@ -262,12 +284,26 @@ export function startStudio(
       window.dispatchEvent(new CustomEvent("companionInteract",{detail:{type:"studio-glance",data:{x}}}));
     }
     glance = null;
+    const moving = zoom !== desired || offset !== wantedOffset || depth !== preferredDepth || !target.equals(destination) || !view.equals(destinationView);
+    if (!moving) {
+      const inspecting = !!(focus || object);
+      if (inspectionQuality !== inspecting) {
+        inspectionQuality = inspecting;
+        slowFrames = 0;
+        sizeBuffer();
+      } else if (!paused && !constrained) {
+        slowFrames = elapsed > (inspecting ? 45 : 53) ? slowFrames + 1 : Math.max(0, slowFrames - 2);
+        if (slowFrames >= 8) {
+          constrained = true;
+          sizeBuffer();
+        }
+      }
+    }
     renderer.render(scene, camera);
     if (first) {
       first = false;
       painted();
     }
-    const moving = zoom !== desired || offset !== wantedOffset || depth !== preferredDepth || !target.equals(destination) || !view.equals(destinationView);
     if (probe) {
       canvas.dataset.camera = moving ? "moving" : "settled";
       const box = focus || object ? boundsById.get((focus ?? object)!) : connection ? pairBounds[connection] : null;
@@ -296,9 +332,7 @@ export function startStudio(
     if (!width || !height) return;
     panelWidth = Math.min(268,width*.265);
     canvas.closest<HTMLElement>("[data-studio-stage]")?.style.setProperty("--studio-panel-width",panelWidth+"px");
-    const pixelBudget = width < 680 ? 310_000 : 775_000;
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1,1.46,Math.sqrt(pixelBudget/(width*height))));
-    renderer.setSize(width, height, false);
+    sizeBuffer();
     refit();
     pose();
     request();
@@ -332,6 +366,10 @@ export function startStudio(
     },
     select(next: StudioView) {
       if (next === selection) return;
+      const isSwitch = selection.kind !== "overview" && next.kind !== "overview";
+      cameraDuration = isSwitch ? 285 : 335;
+      cameraStarted = performance.now();
+      cameraProgress = 0;
       selection = next;
       director.setView(next);
       activityKey = "";

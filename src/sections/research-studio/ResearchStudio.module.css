@@ -58,9 +58,9 @@
   .viewport { grid-area:1 / 1; }
   .canvas { height:clamp(400px,39vw,600px); }
   .stage[data-panel] .canvas {
-    mask-image:radial-gradient(ellipse 65% 60% at 50% 50%,#000 64%,transparent 100%),
-      linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),
-      linear-gradient(transparent,#000 7%,#000 93%,transparent);
+    mask-image:radial-gradient(ellipse 73% 70% at 50% 50%,#000 77%,transparent 100%),
+      linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent),
+      linear-gradient(transparent,#000 10%,#000 90%,transparent);
     mask-composite:intersect;
   }
   .details { grid-area:1 / 1; justify-self:end; margin-inline:.15rem; width:var(--studio-panel-width); z-index:2; }
@@ -165,7 +165,13 @@
 
 @media (width < 52rem) {
   .canvas { height: clamp(262px, 77vw, 420px); }
-  .stage[data-panel] .canvas { height: clamp(275px, 80vw, 430px); }
+  .stage[data-panel] .canvas {
+    height: clamp(275px, 80vw, 430px);
+    mask-image:radial-gradient(ellipse 83% 74% at 50% 50%,#000 76%,transparent 100%),
+      linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),
+      linear-gradient(transparent,#000 7%,#000 93%,transparent);
+    mask-composite:intersect;
+  }
   .details { margin: .20rem .12rem .55rem; }
   .phases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bays { display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); justify-content: start; }
