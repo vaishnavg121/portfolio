@@ -161,7 +161,7 @@ export function mountCompanion(root: HTMLElement, element: HTMLElement, hit: HTM
     quietUntil = now + quietAfter;
     currentSignal = signal;
     look = visibleFocus(signal, viewport);
-    if (next.travel && look) {
+    if (next.travel !== "none" && look) {
       window.clearTimeout(geometryTimer);
       geometryTimer = window.setTimeout(() => {
         if (behavior.active !== next || !currentSignal) return;

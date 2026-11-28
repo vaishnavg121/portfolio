@@ -4,25 +4,27 @@ export type Point = { x: number; y: number };
 export type Bounds = { left: number; top: number; right: number; bottom: number };
 export type Area = "hero" | "studio" | "github" | "work" | "knowledge" | "chapters" | "robotics" | "notes" | "contact" | "project";
 export type Context = Area | "portrait" | "card" | "chat" | "direct" | "nearby" | "safety";
+export type Intent = "selection" | "hover" | "arrival" | "ambient";
+type Travel = "observe" | "play" | "none";
 
-type Cue = { pose: CompanionState; priority: number; hold: number; cooldown: number; travel: boolean };
+type Cue = { pose: CompanionState; priority: number; hold: number; cooldown: number; travel: Travel };
 const cues: Record<Context, Cue> = {
-  direct: { pose: "WAVE", priority: 5, hold: 950, cooldown: 0, travel: false },
-  safety: { pose: "IDLE", priority: 5, hold: 280, cooldown: 0, travel: false },
-  chat: { pose: "INSPECT", priority: 4, hold: 900, cooldown: 0, travel: false },
-  studio: { pose: "INSPECT", priority: 4, hold: 1150, cooldown: 2600, travel: true },
-  knowledge: { pose: "INSPECT", priority: 4, hold: 1100, cooldown: 2400, travel: true },
-  robotics: { pose: "INSPECT", priority: 4, hold: 950, cooldown: 2100, travel: false },
-  project: { pose: "INSPECT", priority: 4, hold: 950, cooldown: 1800, travel: true },
-  card: { pose: "WAVE", priority: 3, hold: 650, cooldown: 2400, travel: false },
-  work: { pose: "INSPECT", priority: 3, hold: 950, cooldown: 2400, travel: false },
-  github: { pose: "INSPECT", priority: 3, hold: 750, cooldown: 3300, travel: false },
-  contact: { pose: "WAVE", priority: 2, hold: 850, cooldown: 12000, travel: false },
-  chapters: { pose: "READ", priority: 2, hold: 820, cooldown: 3800, travel: false },
-  notes: { pose: "READ", priority: 2, hold: 800, cooldown: 2700, travel: false },
-  portrait: { pose: "INSPECT", priority: 2, hold: 1050, cooldown: 5200, travel: false },
-  hero: { pose: "IDLE", priority: 1, hold: 550, cooldown: 1800, travel: false },
-  nearby: { pose: "INSPECT", priority: 1, hold: 650, cooldown: 4250, travel: false },
+  direct: { pose: "WAVE", priority: 6, hold: 1150, cooldown: 0, travel: "play" },
+  safety: { pose: "IDLE", priority: 7, hold: 280, cooldown: 0, travel: "none" },
+  chat: { pose: "INSPECT", priority: 5, hold: 900, cooldown: 0, travel: "none" },
+  studio: { pose: "INSPECT", priority: 4, hold: 1850, cooldown: 2600, travel: "observe" },
+  knowledge: { pose: "INSPECT", priority: 4, hold: 1900, cooldown: 2400, travel: "observe" },
+  robotics: { pose: "INSPECT", priority: 4, hold: 1530, cooldown: 1900, travel: "observe" },
+  project: { pose: "INSPECT", priority: 4, hold: 1540, cooldown: 1500, travel: "observe" },
+  card: { pose: "WAVE", priority: 4, hold: 1180, cooldown: 1900, travel: "observe" },
+  work: { pose: "INSPECT", priority: 4, hold: 1440, cooldown: 1900, travel: "observe" },
+  github: { pose: "INSPECT", priority: 4, hold: 1320, cooldown: 2500, travel: "observe" },
+  contact: { pose: "WAVE", priority: 4, hold: 1220, cooldown: 7000, travel: "observe" },
+  chapters: { pose: "READ", priority: 4, hold: 1350, cooldown: 2900, travel: "observe" },
+  notes: { pose: "READ", priority: 4, hold: 1350, cooldown: 2800, travel: "observe" },
+  portrait: { pose: "INSPECT", priority: 4, hold: 1480, cooldown: 3500, travel: "observe" },
+  hero: { pose: "IDLE", priority: 4, hold: 1000, cooldown: 1800, travel: "observe" },
+  nearby: { pose: "INSPECT", priority: 3, hold: 1000, cooldown: 3600, travel: "play" },
 };
 
 const studioPoses: Record<string, CompanionState> = {
@@ -35,26 +37,27 @@ export const passivePose: Record<Area, CompanionState> = {
   chapters: "READ", robotics: "IDLE", notes: "READ", contact: "IDLE", project: "READ",
 };
 
-export type Reaction = Cue & { context: Context; key: string; expires: number };
+export type Reaction = Cue & { context: Context; intent: Intent; key: string; expires: number };
 
 export class CompanionBehavior {
   active: Reaction | null = null;
   private recent = new Map<string, number>();
   private directPose = 0;
 
-  react(context: Context, key: string, now: number) {
+  react(context: Context, key: string, now: number, intent: Intent = "selection") {
     const cue = cues[context];
-    const id = `${context}:${key}`;
+    const id = `${intent}:${context}:${key}`;
+    const priority = intent === "ambient" ? 1 : intent === "arrival" ? 2 : intent === "hover" ? 3 : cue.priority;
     this.expire(now);
     const current = this.active;
-    if (current && (cue.priority < current.priority ||
+    if (current && (priority < current.priority ||
       (current.key === id && context !== "direct" && context !== "safety"))) return null;
     if ((this.recent.get(id) ?? 0) > now) return null;
     for (const [name, until] of this.recent) if (until <= now) this.recent.delete(name);
     if (cue.cooldown) this.recent.set(id, now + cue.cooldown);
     const pose = context === "direct" ? directPoses[this.directPose++ % directPoses.length]
-      : context === "studio" ? studioPoses[key] ?? cue.pose : cue.pose;
-    this.active = { ...cue, pose, context, key: id, expires: now + cue.hold };
+      : context === "studio" && intent === "selection" ? studioPoses[key] ?? cue.pose : cue.pose;
+    this.active = { ...cue, priority, pose, context, intent, key: id, expires: now + cue.hold };
     return this.active;
   }
 
@@ -64,6 +67,46 @@ export class CompanionBehavior {
 
   cancel() {
     this.active = null;
+  }
+}
+
+export class ActivityClock {
+  nextAt = Infinity;
+  private lastInteraction = 0;
+  private lastNap = -Infinity;
+  private visits = 0;
+
+  resume(now: number, delay = 3750) {
+    this.lastInteraction = now;
+    this.nextAt = now + delay;
+  }
+
+  interact(now: number) {
+    this.lastInteraction = now;
+    this.nextAt = now + 4600;
+  }
+
+  pause() { this.nextAt = Infinity; }
+
+  advance(now: number, busy: boolean) {
+    if (now < this.nextAt) return null;
+    if (busy) {
+      this.nextAt = now + 900;
+      return null;
+    }
+    const visit = this.visits++;
+    if (now - this.lastInteraction >= 28500 && now - this.lastNap >= 39000) {
+      this.lastNap = now;
+      this.nextAt = now + 2600;
+      return { kind: "nap", visit } as const;
+    }
+    if (visit % 5 === 3) {
+      this.nextAt = now + 2900;
+      return { kind: "rest", visit } as const;
+    }
+    const pauses = [4900, 6250, 5550, 6800, 5100];
+    this.nextAt = now + pauses[visit % pauses.length];
+    return { kind: "explore", visit, far: visit % 3 === 2 } as const;
   }
 }
 
@@ -99,6 +142,47 @@ export const within = (point: Point, viewport: Bounds, half: number): Point => (
 export function overlaps(point: Point, half: number, rect: Bounds) {
   return point.x + half > rect.left && point.x - half < rect.right &&
     point.y + half > rect.top && point.y - half < rect.bottom;
+}
+
+export function chooseDestination({
+  viewport, radius, current, focus, critical, protectedAreas, compact, kind, variation = 0,
+}: {
+  viewport: Bounds; radius: number; current: Point; focus?: Point; critical: readonly Bounds[];
+  protectedAreas: readonly Bounds[]; compact: boolean; kind: "observe" | "explore" | "play"; variation?: number;
+}): Point | undefined {
+  const inset = radius + 9;
+  const min = kind === "play" ? 23 : compact ? 29 : 42;
+  const reach = kind === "play" ? (compact ? 87 : 132)
+    : kind === "explore" ? (compact ? 176 : 340) : (compact ? 250 : 615);
+  const points: Point[] = [];
+  const target = focus ?? current;
+  const leg = distance(current, target);
+  if (leg > 1) {
+    const ratio = Math.min(.76, reach * .82 / leg);
+    points.push({ x: current.x + (target.x - current.x) * ratio, y: current.y + (target.y - current.y) * ratio });
+  }
+  for (const center of [target, current]) {
+    for (const ring of [radius + 25, radius * 2 + 44, reach * .76]) {
+      for (let turn = 0; turn < 8; turn++) {
+        const angle = (turn + variation * .37) * Math.PI / 4;
+        points.push({ x: center.x + Math.cos(angle) * ring, y: center.y + Math.sin(angle) * ring * .84 });
+      }
+    }
+  }
+  let best: Point | undefined;
+  let lowest = Infinity;
+  for (const candidate of points) {
+    const point = within(candidate, viewport, inset);
+    const legs = distance(point, current), offset = distance(point, target);
+    if (legs < min || legs > reach || critical.some(rect => overlaps(point, radius + 4, rect))) continue;
+    if (focus && offset < radius + 15) continue;
+    const busy = protectedAreas.some(rect => overlaps(point, radius + 2, rect));
+    const intended = kind === "play" ? reach * .53 : kind === "observe" ? Math.min(leg * .66, reach * .76) : reach * .63;
+    const score = Math.abs(legs - intended) * .48 + (focus ? offset * (kind === "play" ? .18 : .64) : 0) +
+      (busy ? (compact ? 38 : 69) : 0);
+    if (score < lowest) { best = point; lowest = score; }
+  }
+  return best;
 }
 
 export function chooseDock({

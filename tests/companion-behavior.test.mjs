@@ -1,16 +1,65 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { CompanionBehavior, SectionFocus, arrive, chooseDock, frameDelta, isTap, overlaps } from "../src/components/companion/companion-behavior.ts";
+import { ActivityClock, CompanionBehavior, SectionFocus, arrive, chooseDestination, chooseDock, distance, frameDelta, isTap, overlaps } from "../src/components/companion/companion-behavior.ts";
+
+test("inactivity schedules exploration, short rests, and a temporary nap followed by travel", () => {
+  const clock = new ActivityClock();
+  clock.resume(0);
+  assert.equal(clock.advance(3700, false), null);
+  const steps = Array.from({ length: 11 }, () => clock.advance(clock.nextAt, false));
+  assert.ok(steps.filter(step => step.kind === "explore").length >= 6);
+  assert.ok(steps.some(step => step.kind === "rest"));
+  const nap = steps.findIndex(step => step.kind === "nap");
+  assert.ok(nap > 0);
+  assert.equal(steps[nap + 1].kind, "explore");
+  clock.pause();
+  assert.equal(clock.advance(120000, false), null);
+  clock.resume(120000);
+  assert.equal(clock.advance(120500, false), null);
+  assert.equal(clock.advance(123750, true), null);
+  assert.ok(clock.advance(124650, false));
+});
+
+test("a deliberate subsystem selection interrupts a section arrival or ambient visit", () => {
+  const behavior = new CompanionBehavior();
+  assert.equal(behavior.react("portrait", "rim", 0, "ambient").priority, 1);
+  assert.equal(behavior.react("studio", "entry", 40, "arrival").priority, 2);
+  assert.equal(behavior.react("robotics", "chassis", 50).travel, "observe");
+  assert.equal(behavior.react("contact", "entry", 70, "arrival"), null);
+  assert.equal(behavior.react("direct", "pet", 100).travel, "play");
+});
+
+test("observation can leave a safe dock and approach an interior landmark without covering a control", () => {
+  const current = { x: 1340, y: 805 };
+  const focus = { x: 980, y: 382 };
+  const control = { left: 999, top: 319, right: 1143, bottom: 411 };
+  const outcome = chooseDestination({ viewport: { left:0, top:0, right:1440, bottom:900 },
+    radius: 45, current, focus, critical:[control], protectedAreas:[], compact:false, kind:"observe" });
+  assert.ok(outcome.x > 250 && outcome.x < 1200);
+  assert.ok(distance(outcome, focus) < distance(current, focus));
+  assert.equal(overlaps(outcome,49,control), false);
+});
+
+test("mobile play stays short and the approach can move through a decorative region", () => {
+  const current = { x: 358, y: 765 };
+  const viewport = { left:0, top:48, right:390, bottom:828 };
+  const control = { left:320, top:699, right:390, bottom:727 };
+  const outcome = chooseDestination({ viewport, radius:22, current, focus:{ x:300,y:775 },
+    critical:[control], protectedAreas:[viewport], compact:true, kind:"play" });
+  assert.ok(distance(outcome,current)>=23 && distance(outcome,current)<=87);
+  assert.equal(overlaps(outcome,26,control),false);
+});
 
 test("direct interaction interrupts a studio reaction without waking again after it expires", () => {
   const behavior = new CompanionBehavior();
   assert.equal(behavior.react("studio", "finance", 0).pose, "INSPECT");
   assert.equal(behavior.react("nearby", "cursor", 50), null);
-  assert.equal(behavior.react("direct", "tap", 90).pose, "WAVE");
+  const wave = behavior.react("direct", "tap", 90);
+  assert.equal(wave.pose, "WAVE");
   assert.equal(behavior.react("studio", "robotics", 150), null);
-  behavior.expire(1100);
+  behavior.expire(wave.expires);
   assert.equal(behavior.active, null);
-  assert.equal(behavior.react("direct", "tap", 1100).pose, "SURPRISED");
+  assert.equal(behavior.react("direct", "tap", wave.expires).pose, "SURPRISED");
 });
 
 test("duplicates cool down while a newly selected workstation can immediately retarget", () => {
