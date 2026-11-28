@@ -1,0 +1,58 @@
+.timeline {
+  --marker-x: .55rem;
+  --content-inset: clamp(1.85rem, 4.3vw, 3.75rem);
+  position: relative;
+}
+
+.list {
+  display: grid;
+  gap: clamp(2.45rem, 5vw, 4rem);
+  padding-inline-start: var(--content-inset);
+}
+
+.chapter { position: relative; min-width: 0; }
+
+.rail {
+  position: absolute;
+  inset-block-start: var(--rail-start, .94rem);
+  inset-inline-start: calc(var(--marker-x) - .5px);
+  block-size: var(--rail-length, calc(100% - 6rem));
+  inline-size: 1px;
+  background: color-mix(in srgb, var(--accent-stone) 24%, transparent);
+  pointer-events: none;
+}
+
+.progress {
+  height: 100%;
+  background: linear-gradient(180deg, var(--accent-mauve), var(--accent-stone));
+  box-shadow: 0 0 8px color-mix(in srgb, var(--accent-stone) 25%, transparent);
+  transform: scaleY(var(--rail-progress, 0));
+  transform-origin: 50% 0;
+}
+
+.marker {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  inset-block-start: .94rem;
+  inset-inline-start: calc(var(--marker-x) - var(--content-inset));
+  translate: -50% -50%;
+  inline-size: .62rem;
+  block-size: .62rem;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--accent-stone) 57%, var(--surface));
+  background: var(--surface);
+  transition: background-color 160ms ease, box-shadow 160ms ease, scale 160ms ease;
+}
+
+.chapter[data-reached] .marker { background: var(--accent-mauve); }
+.chapter[aria-current="step"] .marker {
+  background: var(--accent-stone);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-stone) 17%, transparent), 0 0 14px color-mix(in srgb, var(--accent-stone) 29%, transparent);
+  scale: 1.16;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marker { transition: none; }
+}
