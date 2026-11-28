@@ -14,7 +14,7 @@
 
 .intro { grid-area: intro; }
 .intro h2 { margin-block: .65rem 1rem; }
-.intro > p:not(.role), .readout p, .context p {
+.intro > p:not(.role), .inspection > p, .readout p, .context p {
   max-width: 40ch;
   color: var(--text-muted);
   line-height: 1.6;
@@ -27,8 +27,8 @@
   color: var(--accent-stone);
 }
 
+.showcase { grid-area: visual; min-width: 0; }
 .visual {
-  grid-area: visual;
   position: relative;
   isolation: isolate;
   height: clamp(13rem, 41vw, 33rem);
@@ -37,19 +37,26 @@
 }
 .visual img {
   object-fit: contain;
+  transition: opacity .28s var(--ease-reveal);
 }
+.wire { opacity: 0; }
+.visual[data-mode="wireframe"] .solid { opacity: .12; }
+.visual[data-mode="wireframe"] .wire { opacity: 1; }
 .inspection { grid-area: inspection; align-self: start; min-width: 0; }
-.controls { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1.15rem; }
+.inspection h3 { font-family: var(--portfolio-display), sans-serif; font-size: 1.35rem; margin-bottom: .3rem; }
+.controls { display: flex; flex-wrap: wrap; gap: .4rem; }
 .controls button { min-height: 44px; padding-inline: clamp(.65rem, 2vw, .9rem); }
 .controls button[aria-pressed="true"] {
   border-color: var(--border-strong);
   color: var(--text-primary);
   background: var(--surface-elevated);
 }
-.readout { min-height: 8.2rem; }
-.readout h3 { font-family: var(--portfolio-display), sans-serif; font-size: 1.25rem; margin-bottom: .3rem; }
+.modes { justify-content: center; margin-block: -.4rem .4rem; position: relative; }
+.readout { min-height: 8.2rem; margin-top: clamp(1.45rem, 4vw, 3.25rem); }
+.readout h4 { font-family: var(--portfolio-display), sans-serif; font-size: 1.4rem; margin-bottom: .32rem; }
+.readout p { max-width: 55ch; }
 .readout > div { animation: thriveforce-in .24s var(--ease-reveal) both; }
-.context { font-size: .9rem; }
+.context { font-size: .9rem; margin-top: .65rem; }
 .context summary {
   display: flex;
   width: fit-content;
@@ -63,6 +70,62 @@
 .context[open] summary svg { rotate: 180deg; }
 .context p { margin-top: .35rem; }
 
+.workflow {
+  max-width: 74rem;
+  margin: clamp(3.85rem, 8vw, 7rem) auto 0;
+  padding: clamp(1.65rem, 3vw, 2.7rem) clamp(.05rem, 2vw, 1.75rem) 0;
+  border-top: 1px solid var(--border);
+}
+.workflow h3 {
+  font: 500 clamp(1.55rem, 3.2vw, 3rem)/1.05 var(--portfolio-display), sans-serif;
+  letter-spacing: -.035em;
+  margin-bottom: .6rem;
+}
+.diagram {
+  position: relative;
+  margin-top: clamp(.65rem, 2vw, 1.55rem);
+  background: radial-gradient(ellipse 57% 64% at 50% 46%, var(--atmosphere-stone), transparent 86%);
+}
+.blueprint {
+  width: 100%;
+  height: auto;
+  color: var(--accent-stone);
+  overflow: visible;
+}
+.guides { stroke: currentColor; stroke-opacity: .16; stroke-dasharray: 1 7; stroke-linecap: round; }
+.parallel { stroke: currentColor; stroke-opacity: .18; }
+.route { stroke: currentColor; stroke-opacity: .31; stroke-width: 1.1; transition: stroke-opacity .2s ease; }
+[data-linked="true"] > .route { stroke-opacity: .73; }
+.signal { fill: var(--text-primary); }
+.stationHalo { stroke: currentColor; stroke-opacity: .22; stroke-dasharray: 2 6; }
+.stationDisc { fill: var(--surface); stroke: currentColor; stroke-opacity: .29; }
+.stationIcon { stroke: currentColor; opacity: .64; stroke-width: 1.6; stroke-linejoin: round; }
+.indexMark { stroke: currentColor; stroke-opacity: .55; }
+.station[data-selected="true"] .stationIcon { opacity: 1; }
+.station[data-selected="true"] .stationDisc { stroke-opacity: .82; fill: var(--surface-elevated); }
+.station[data-selected="true"] .stationHalo { stroke-opacity: .75; }
+.diagram[data-motion="on"] .station[data-selected="true"] .sketch {
+  stroke-dasharray: 100;
+  animation: sketch-edge 3.4s ease-out infinite;
+}
+.diagram[data-motion="on"] .station[data-selected="true"] .mesh {
+  animation: mesh-response 3s ease-in-out infinite;
+}
+.diagram[data-motion="on"] .station[data-selected="true"] .plate {
+  animation: align-plate 3.4s ease-in-out infinite;
+}
+.topics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  justify-items: center;
+}
+.topics button {
+  font-family: var(--portfolio-mono), monospace;
+  font-size: clamp(.64rem, 1.25vw, .82rem);
+  width: min(90%, 9.2rem);
+  padding-inline: .2rem;
+}
+
 @media (width >= 58rem) {
   .composition {
     grid-template-areas: "intro visual" "inspection visual";
@@ -70,6 +133,22 @@
     gap: 1.65rem clamp(2rem, 4vw, 5rem);
   }
   .intro { align-self: end; }
+  .workflow .readout { padding-inline: clamp(1rem, 4.8vw, 5rem); }
 }
-@media (prefers-reduced-motion: reduce) { .readout > div { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .readout > div { animation: none; }
+  .visual img, .route { transition: none; }
+}
 @keyframes thriveforce-in { from { opacity: 0; transform: translateY(5px); } }
+@keyframes sketch-edge {
+  0%, 10% { stroke-dashoffset: 100; opacity: .35; }
+  45%, 85% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes mesh-response {
+  45%, 55% { transform: scale(1.12,.86) skewX(-6deg); }
+}
+@keyframes align-plate {
+  0%, 100% { transform: translateY(-7px); }
+  45%, 65% { transform: translateY(1px); }
+}
