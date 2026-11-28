@@ -120,6 +120,7 @@ export function startStudio(
   let width = 0, height = 0, frame = 0, timer = 0, last = 0, visible = false, first = true;
   let bufferWidth = 0, bufferHeight = 0, bufferRatio = 0, slowFrames = 0, constrained = false;
   let inspectionQuality = false;
+  let qualityReadyAt = 0;
   let selection: StudioView = {kind:"overview"};
   let highlighted: Hit | null = null;
   let zoom = 0, lean = 0, wantedLean = 0, depth = 12.4, stage = -1;
@@ -194,6 +195,7 @@ export function startStudio(
     if (timer) window.clearTimeout(timer);
     frame = timer = last = 0;
     slowFrames = 0;
+    qualityReadyAt = 0;
   }
 
   function onVisibility() {
@@ -275,6 +277,7 @@ export function startStudio(
     }
     if (Math.abs(desired - zoom) < .002) zoom = desired;
     if (Math.abs(wantedLean - lean) < .004) lean = wantedLean;
+    canvas.toggleAttribute("data-framed", zoom > .055);
     pose();
     interior.animate(paused ? 0 : ambient,object,highlighted && isObject(highlighted) ? highlighted : null,channel,lean);
     if (glance && !paused) {
@@ -288,9 +291,13 @@ export function startStudio(
     if (!moving) {
       const inspecting = !!(focus || object);
       if (inspectionQuality !== inspecting) {
-        inspectionQuality = inspecting;
-        slowFrames = 0;
-        sizeBuffer();
+        if (!qualityReadyAt) qualityReadyAt = now + 130;
+        if (paused || now >= qualityReadyAt) {
+          inspectionQuality = inspecting;
+          qualityReadyAt = 0;
+          slowFrames = 0;
+          sizeBuffer();
+        }
       } else if (!paused && !constrained) {
         slowFrames = elapsed > (inspecting ? 45 : 53) ? slowFrames + 1 : Math.max(0, slowFrames - 2);
         if (slowFrames >= 8) {
@@ -370,6 +377,7 @@ export function startStudio(
       cameraDuration = isSwitch ? 285 : 335;
       cameraStarted = performance.now();
       cameraProgress = 0;
+      qualityReadyAt = 0;
       selection = next;
       director.setView(next);
       activityKey = "";
