@@ -79,32 +79,48 @@ export function contributionAnchor(column: ContributionColumn) {
 const attribute = (tag: string, name: string) => new RegExp(`\\s${name}="([^"]*)"`).exec(tag)?.[1];
 
 export function parsePublicCalendar(html: string): GithubCalendarData | null {
+  const graph = /<div\b[^>]*\sdata-graph-url="[^"]+"[^>]*>/.exec(html)?.[0];
+  if (!graph) return null;
+  const start = attribute(graph, "data-from")?.split(" ")[0];
+  const end = attribute(graph, "data-to")?.split(" ")[0];
+
   const counts = new Map<string, number>();
   for (const match of html.matchAll(/<tool-tip\b([^>]*)>([^<]*)<\/tool-tip>/g)) {
     const forId = attribute(match[1], "for");
     if (!forId?.startsWith("contribution-day-component-")) continue;
-    const count = /^\s*(No|[\d,]+)\s+contributions?\b/i.exec(match[2])?.[1];
-    if (count) counts.set(forId, count.toLowerCase() === "no" ? 0 : Number(count.replaceAll(",", "")));
+    const count = /^\s*(No|\d{1,3}(?:,\d{3})+|\d+)\s+contributions?\b/i.exec(match[2])?.[1];
+    if (!count || counts.has(forId)) return null;
+    counts.set(forId, count.toLowerCase() === "no" ? 0 : Number(count.replaceAll(",", "")));
   }
 
-  const days = new Map<string, GithubContribution>();
-  for (const match of html.matchAll(/<td\b[^>]*\sdata-date="\d{4}-\d{2}-\d{2}"[^>]*>/g)) {
-    const date = attribute(match[0], "data-date")!;
+  const days: GithubContribution[] = [];
+  for (const match of html.matchAll(/<td\b[^>]*\sid="contribution-day-component-[^"]+"[^>]*>/g)) {
     const id = attribute(match[0], "id");
-    const level = Number(attribute(match[0], "data-level"));
+    const date = attribute(match[0], "data-date");
+    const level = attribute(match[0], "data-level");
     const count = id ? counts.get(id) : undefined;
-    if (!id?.startsWith("contribution-day-component-")) continue;
-    if (count === undefined || !Number.isSafeInteger(count) || !Number.isInteger(level) || level < 0 || level > 4) return null;
-    days.set(date, { date, count, level: level as GithubContribution["level"] });
+    if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date) || count === undefined || !Number.isSafeInteger(count)
+      || !level || !/^[0-4]$/.test(level)) return null;
+    days.push({ date, count, level: Number(level) as GithubContribution["level"] });
   }
-  const dated = Array.from(days.values()).sort((a, b) => a.date.localeCompare(b.date));
-  if (!dated.length) return null;
+  days.sort((a, b) => a.date.localeCompare(b.date));
+  const first = days[0];
+  const last = days.at(-1);
+  if (!first || !last || first.date !== start || last.date !== end) return null;
 
   const weeks: GithubContribution[][] = [];
-  let mostActiveDay = dated[0];
+  let mostActiveDay = first;
   let totalContributions = 0;
-  for (const day of dated) {
-    if (weeks.length === 0 || calendarDate(day.date).getUTCDay() === 0) weeks.push([]);
+  let previousDay: number | undefined;
+  const dayInMilliseconds = 86_400_000;
+  for (const day of days) {
+    const date = calendarDate(day.date);
+    const timestamp = date.getTime();
+    if (!Number.isFinite(timestamp) || date.toISOString().slice(0, 10) !== day.date) return null;
+    if (previousDay !== undefined && timestamp - previousDay !== dayInMilliseconds) return null;
+    previousDay = timestamp;
+
+    if (weeks.length === 0 || date.getUTCDay() === 0) weeks.push([]);
     weeks.at(-1)!.push(day);
     totalContributions += day.count;
     if (day.count > mostActiveDay.count) mostActiveDay = day;
@@ -112,6 +128,6 @@ export function parsePublicCalendar(html: string): GithubCalendarData | null {
   return {
     grid: weeks, totalContributions, mostActiveDay,
     activeWeeks: weeks.filter(week => week.some(day => day.count > 0)).length,
-    currentYear: calendarDate(dated.at(-1)!.date).getUTCFullYear(),
+    currentYear: calendarDate(last.date).getUTCFullYear(),
   };
 }

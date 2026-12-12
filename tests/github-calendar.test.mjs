@@ -1,19 +1,78 @@
 import assert from "node:assert/strict";
+import { registerHooks } from "node:module";
 import { test } from "node:test";
 import { calendarDate, calendarKeyIndex, contributionAnchor, contributionColumns, contributionFit, contributionMonths, contributionView, parsePublicCalendar } from "../src/lib/github-calendar.ts";
 
+const calendarModule = new URL("../src/lib/github-calendar.ts", import.meta.url).href;
+const aliasHook = registerHooks({
+  resolve(specifier, context, nextResolve) {
+    return nextResolve(specifier === "@/lib/github-calendar" ? calendarModule : specifier, context);
+  },
+});
+const { fetchGithubContributions } = await import("../src/lib/actions/github.ts");
+aliasHook.deregister();
+
+const cell = (id, date, level, count) => {
+  const tooltipId = "contribution-day-component-" + id;
+  return '<td id="' + tooltipId + '" data-date="' + date + '" data-level="' + level + '"></td>'
+    + '<tool-tip for="' + tooltipId + '">' + count + ' contributions on the date.</tool-tip>';
+};
+
+const calendarHtml = (start, end, cells) =>
+  '<div data-graph-url="/users/sample/contributions" data-from="' + start + ' 00:00:00 UTC" data-to="' + end
+  + ' 23:59:59 UTC">' + cells + '</div>';
+
 test("public GitHub cells are sorted, grouped by UTC week and counted from source tooltips", () => {
-  const cell = (id, date, level, count) => `<td id="contribution-day-component-${id}" data-date="${date}" data-level="${level}"></td>
-    <tool-tip for="contribution-day-component-${id}">${count} contributions on the date.</tool-tip>`;
-  const result = parsePublicCalendar(cell("sun", "2026-11-22", 2, "4") + cell("sat", "2026-11-21", 0, "No") + cell("mon", "2026-11-23", 4, "1,024"));
+  const result = parsePublicCalendar(calendarHtml("2026-11-21", "2026-11-23",
+    cell("sun", "2026-11-22", 2, "4") + cell("sat", "2026-11-21", 0, "No") + cell("mon", "2026-11-23", 4, "1,024"),
+  ));
   assert.deepEqual(result.grid.map(week => week.map(day => day.date)), [["2026-11-21"], ["2026-11-22", "2026-11-23"]]);
+  assert.deepEqual(result.grid.flat().map(({count, level}) => [count, level]), [[0, 0], [4, 2], [1024, 4]]);
   assert.equal(result.totalContributions, 1028);
   assert.equal(result.mostActiveDay.count, 1024);
   assert.equal(calendarDate("2026-11-22").getUTCDay(), 0);
 });
 
-test("missing counts fail closed and keyboard movement is bounded", () => {
-  assert.equal(parsePublicCalendar('<td data-date="2026-11-22" id="contribution-day-component-1-0" data-level="1">'), null);
+test("the server action uses the profile's dates and levels even with a token configured", async t => {
+  const priorToken = process.env.GITHUB_TOKEN;
+  process.env.GITHUB_TOKEN = "test-token";
+  t.after(() => {
+    if (priorToken === undefined) delete process.env.GITHUB_TOKEN;
+    else process.env.GITHUB_TOKEN = priorToken;
+  });
+  const html = calendarHtml("2026-12-11", "2026-12-12",
+    cell("fri", "2026-12-11", 1, "2") + cell("sat", "2026-12-12", 0, "No"),
+  );
+  const fetch = t.mock.method(globalThis, "fetch", async () => new Response(html));
+  const result = await fetchGithubContributions("sample");
+  assert.deepEqual(result.grid.flat(), [
+    { date: "2026-12-11", count: 2, level: 1 },
+    { date: "2026-12-12", count: 0, level: 0 },
+  ]);
+  assert.equal(result.totalContributions, 2);
+  assert.equal(fetch.mock.callCount(), 1);
+  const [url, options] = fetch.mock.calls[0].arguments;
+  assert.equal(url, "https://github.com/users/sample/contributions");
+  assert.equal(new Headers(options.headers).has("Authorization"), false);
+  assert.equal(options.next.revalidate, 300);
+});
+
+test("incomplete, duplicate and invalid contribution cells fail closed", () => {
+  const monday = cell("mon", "2026-11-23", 0, "No");
+  const tuesday = cell("tue", "2026-11-24", 1, "2");
+  const wednesday = cell("wed", "2026-11-25", 0, "No");
+  const range = cells => calendarHtml("2026-11-23", "2026-11-25", cells);
+  assert.equal(parsePublicCalendar(range(monday + wednesday)), null);
+  assert.equal(parsePublicCalendar(range(monday + tuesday)), null);
+  assert.equal(parsePublicCalendar(range(tuesday + wednesday)), null);
+  assert.equal(parsePublicCalendar(range(monday + tuesday + cell("duplicate", "2026-11-24", 0, "No") + wednesday)), null);
+  assert.equal(parsePublicCalendar(range(monday + tuesday.replace(/<tool-tip.*$/, "") + wednesday)), null);
+  assert.equal(parsePublicCalendar(range(monday + tuesday.replace('data-level="1"', 'data-level=""') + wednesday)), null);
+  assert.equal(parsePublicCalendar(range(monday + tuesday.replace(">2 contributions", ">,, contributions") + wednesday)), null);
+  assert.equal(parsePublicCalendar(calendarHtml("2026-02-29", "2026-02-29", cell("invalid", "2026-02-29", 0, "No"))), null);
+});
+
+test("keyboard movement is bounded", () => {
   assert.equal(calendarKeyIndex(2, 12, "ArrowLeft"), 0);
   assert.equal(calendarKeyIndex(3, 12, "ArrowRight"), 10);
   assert.equal(calendarKeyIndex(11, 12, "ArrowDown"), 11);
