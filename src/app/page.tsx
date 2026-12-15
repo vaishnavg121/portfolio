@@ -14,7 +14,8 @@ export const metadata = sharingMetadata({
   description: portfolioDescription,
   pathname: "/",
   artwork: "portfolio",
-  alt: "Vaishnav Gadamsetty’s particle portrait, miniature Research Studio, and flying companion against a midnight sky.",
+  artworkVersion: 2,
+  alt: "VG / 121 — Vaishnav Gadamsetty beside a red-scarfed companion looking through a magnifying glass.",
 });
 
 export default function Home() {
