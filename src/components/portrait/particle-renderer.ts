@@ -9,7 +9,7 @@ uniform vec4 uCamera;
 uniform vec3 uGrid;
 uniform float uPixelsPerCell;
 uniform float uFraming, uTime;
-uniform vec3 uRose, uStone;
+uniform vec3 uRose, uMauve, uMoon;
 varying vec4 vInk;
 varying vec2 vPoint;
 
@@ -47,8 +47,10 @@ void main() {
   float light = max(0., dot(facing, vec3(-.43, -.48, .764)));
   vec3 warm = mix(vec3(157., 151., 146.), vec3(245., 236., 225.), tone) / 255.;
   warm *= .86 + .14 * light;
+  float rim = smoothstep(.1, .34, position.x / size) * (.55 + .45 * (1. - light));
+  warm = mix(warm, uMoon, rim * .28);
   if (peripheral) {
-    vec3 pigment = mix(uStone, uRose, smoothstep(-.24, .22, position.x / size) * .78);
+    vec3 pigment = mix(uRose, uMauve, smoothstep(-.27, .19, position.x / size));
     warm = mix(warm, pigment, .34 + .22 * aFlow.z);
   }
   float alpha = min(1., aInk.y * clamp(.94 + .34 * z / size, .76, 1.));
@@ -146,7 +148,8 @@ export function createParticleRenderer(canvas: HTMLCanvasElement, data: ArrayBuf
     gl.uniform3fv(gl.getUniformLocation(program, uniform), rgb);
   };
   paintToken("uRose", "--accent-source", [.737, .510, .537]);
-  paintToken("uStone", "--accent-stone", [.765, .663, .565]);
+  paintToken("uMauve", "--accent-mauve", [.671, .596, .761]);
+  paintToken("uMoon", "--moonlight", [.737, .725, .886]);
 
   gl.bindBuffer(gl.ARRAY_BUFFER, ink);
   gl.bufferData(gl.ARRAY_BUFFER, field.inks, gl.STATIC_DRAW);

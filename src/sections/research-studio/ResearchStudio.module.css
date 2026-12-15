@@ -27,7 +27,9 @@
   z-index: -1;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse 49% 55% at 51% 61%, color-mix(in srgb, var(--accent-mauve) 11%, transparent), transparent 80%);
+  background:
+    radial-gradient(ellipse 50% 46% at 41% 64%, color-mix(in srgb, var(--accent-stone) 11%, transparent), transparent 88%),
+    radial-gradient(ellipse 44% 47% at 72% 43%, color-mix(in srgb, var(--moonlight) 9%, transparent), transparent 91%);
 }
 .canvas {
   display: block;

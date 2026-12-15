@@ -1,19 +1,20 @@
 @import "tailwindcss";
 
 :root {
-  --background: #100e0f;
-  --surface: #1a1517;
-  --surface-elevated: #231b1e;
-  --text-primary: #eee5d9;
-  --text-muted: #b4a6a5;
-  --accent-source: #bc8289;
+  --background: #0e0d15;
+  --surface: #181620;
+  --surface-elevated: #221e2c;
+  --text-primary: #f0e4d7;
+  --text-muted: #bdb0c0;
+  --accent-source: #ae7a8d;
   --accent: color-mix(in srgb, var(--accent-source) 82%, var(--text-primary));
   --accent-petal: color-mix(in srgb, var(--accent-source) 46%, var(--text-primary));
-  --accent-stone: #c3a990;
-  --accent-mauve: #a89aa9;
+  --accent-stone: #c6a98d;
+  --accent-mauve: #ab98c2;
+  --moonlight: #bcb9e2;
   --accent-soft: color-mix(in srgb, var(--accent) 11%, transparent);
-  --border: #342a2d;
-  --border-strong: #554348;
+  --border: #332b40;
+  --border-strong: #574962;
   --edge-soft: color-mix(in srgb, var(--accent-mauve) 19%, transparent);
   --selected-edge: color-mix(in srgb, var(--accent) 52%, var(--border));
   --selected-surface: color-mix(in srgb, var(--accent) 12%, var(--surface-elevated));
@@ -21,14 +22,14 @@
   --atmosphere-rose: color-mix(in srgb, var(--accent-petal) 12%, var(--background));
   --atmosphere-stone: color-mix(in srgb, var(--accent-stone) 10%, var(--background));
   --surface-gradient: linear-gradient(150deg, var(--surface-tinted), var(--surface) 82%);
-  --glass-light: color-mix(in srgb, var(--accent-stone) 48%, var(--accent-petal));
+  --glass-light: color-mix(in srgb, var(--accent-stone) 49%, var(--moonlight));
   --glass-rim: color-mix(in srgb, var(--glass-light) 25%, var(--border));
   --glass-compact:
-    linear-gradient(172deg, color-mix(in srgb, var(--glass-light) 18%, transparent), transparent 56%),
+    linear-gradient(168deg, color-mix(in srgb, var(--glass-light) 15%, transparent), transparent 51%),
     linear-gradient(155deg, color-mix(in srgb, var(--surface-elevated) 81%, transparent), color-mix(in srgb, var(--surface) 92%, transparent));
   --glass-panel:
-    radial-gradient(ellipse 87% 48% at 11% 0%, color-mix(in srgb, var(--glass-light) 16%, transparent), transparent 82%),
-    radial-gradient(ellipse 86% 42% at 100% 100%, color-mix(in srgb, var(--accent-mauve) 9%, transparent), transparent),
+    radial-gradient(ellipse 87% 44% at 11% 0%, color-mix(in srgb, var(--glass-light) 14%, transparent), transparent 82%),
+    radial-gradient(ellipse 86% 42% at 100% 100%, color-mix(in srgb, var(--accent-mauve) 10%, transparent), transparent),
     linear-gradient(151deg, color-mix(in srgb, var(--surface-tinted) 94%, transparent),
       color-mix(in srgb, var(--surface) 96%, transparent) 82%);
   --glass-editorial: linear-gradient(145deg, color-mix(in srgb, var(--surface-tinted) 70%, transparent),
@@ -38,7 +39,7 @@
     color-mix(in srgb, var(--accent-mauve) 9%, transparent) 54%, transparent 74%);
   --glass-panel-blur: 7px;
   --shadow-soft: 0 12px 38px rgb(0 0 0 / .26);
-  --shadow-floating: 0 18px 52px rgb(0 0 0 / .42);
+  --shadow-floating: 0 20px 56px rgb(5 3 12 / .55);
   --radius-control: .75rem;
   --radius-surface: 1.125rem;
   --radius-card: 1.5rem;
@@ -151,7 +152,8 @@ body {
     background-color: var(--selected-surface);
     scale: 1.03;
     translate: 0 -1px;
-    box-shadow: inset 0 1px 0 rgb(255 244 251 / .24), 0 4px 12px rgb(0 0 0 / .34);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--moonlight) 33%, transparent),
+      0 4px 12px rgb(0 0 0 / .34), 0 0 12px color-mix(in srgb, var(--accent-mauve) 13%, transparent);
   }
 }
 :is(.portfolio-control, .atlas-controls button):not(:disabled):is(:active, [data-pressing]) {

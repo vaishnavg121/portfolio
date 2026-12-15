@@ -7,8 +7,8 @@
   place-items: center;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 78% 42rem at 85% 19rem, color-mix(in srgb, var(--accent-mauve) 14%, transparent), transparent),
-    radial-gradient(ellipse 48% 30rem at 52% 48%, color-mix(in srgb, var(--accent-stone) 8%, transparent), transparent),
+    radial-gradient(ellipse 67% 37rem at 72% 34%, color-mix(in srgb, var(--moonlight) 14%, transparent), transparent),
+    radial-gradient(ellipse 51% 24rem at 44% 55%, color-mix(in srgb, var(--accent-source) 9%, transparent), transparent),
     var(--background);
   will-change: opacity;
 }
@@ -45,7 +45,7 @@
 
 .filaments {
   fill: none;
-  stroke: var(--accent-stone);
+  stroke: var(--moonlight);
   stroke-width: .75;
   stroke-linecap: round;
   animation: dissolve var(--entry-duration) linear both;

@@ -9,7 +9,7 @@ export function studioMaterials(surface: HTMLElement) {
   const css = getComputedStyle(surface);
   const tone = (token: string) => new Color(css.getPropertyValue(token).trim());
   const night = tone("--background"), stone = tone("--accent-stone"), ivory = tone("--text-primary");
-  const rose = tone("--accent-source"), mauve = tone("--accent-mauve");
+  const rose = tone("--accent-source"), mauve = tone("--accent-mauve"), moon = tone("--moonlight");
   const satin = (color: Color, roughness: number, metalness = 0) => new MeshStandardMaterial({ color, roughness, metalness });
   const glass = (color: Color, opacity: number) => new MeshStandardMaterial({
     color, metalness: .13, roughness: .27, transparent: true, opacity, depthWrite: false, envMapIntensity: 1.45,
@@ -28,7 +28,7 @@ export function studioMaterials(surface: HTMLElement) {
   const smoke = glass(mauve.clone().lerp(night, .54), .21);
   const capsule = glass(rose.clone().lerp(ivory, .55), .19);
   const graph = glass(stone.clone().lerp(ivory, .53), .23);
-  return { night, stone, ivory, rose, mauve, satin, ceramic, rubber, metal, edge, alloy, grout, panel, tile, strip, trace, lamp, smoke, capsule, graph };
+  return { night, stone, ivory, rose, mauve, moon, satin, ceramic, rubber, metal, edge, alloy, grout, panel, tile, strip, trace, lamp, smoke, capsule, graph };
 }
 
 export type StudioMaterials = ReturnType<typeof studioMaterials>;

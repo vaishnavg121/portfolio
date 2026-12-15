@@ -20,14 +20,15 @@ export async function studioReflections(signal: AbortSignal) {
 }
 
 export function lightStudio(scene: Scene, materials: StudioMaterials, style: string) {
-  scene.environmentIntensity = style === "soft" ? .88 : .56;
+  scene.environmentIntensity = style === "soft" ? .88 : .49;
 
-  const fill = new HemisphereLight(materials.ivory, materials.mauve.clone().multiplyScalar(.29), 1.18);
-  const light = new DirectionalLight(materials.ivory, style === "soft" ? 1.66 : 2.28);
+  const fill = new HemisphereLight(materials.ivory, materials.mauve.clone().multiplyScalar(.29), 1.08);
+  const lampTone = materials.ivory.clone().lerp(materials.stone, .23);
+  const light = new DirectionalLight(lampTone, style === "soft" ? 1.66 : 2.13);
   light.position.set(-4, 8, 5);
-  const rim = new DirectionalLight(materials.stone, style === "rim" ? 2.76 : 1.32);
+  const rim = new DirectionalLight(materials.moon, style === "rim" ? 2.76 : 1.63);
   rim.position.set(4, 3, -7);
-  const bounce = new DirectionalLight(materials.rose, .38);
+  const bounce = new DirectionalLight(materials.rose, .28);
   bounce.position.set(7, 2, 5);
   scene.add(fill, light, rim, bounce);
 }

@@ -40,7 +40,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0a0a0a",
+  themeColor: "#0e0d15",
 };
 
 const entryBootstrap = `(() => {
@@ -90,7 +90,7 @@ export default function RootLayout({
       className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} ${caveat.variable} antialiased`}
     >
       <head>
-        <style>{":where(html[data-entry-pending]){background-color:var(--background,#100e0f)}:where(#portfolio-entry){display:none}"}</style>
+        <style>{":where(html[data-entry-pending]){background-color:var(--background,#0e0d15)}:where(#portfolio-entry){display:none}"}</style>
         <script dangerouslySetInnerHTML={{ __html: entryBootstrap }} />
       </head>
       <body className="min-h-full bg-background text-text-primary flex flex-col selection:bg-accent-soft selection:text-accent">

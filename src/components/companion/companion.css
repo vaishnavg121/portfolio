@@ -36,6 +36,33 @@
 .companion-position[data-yielding] { opacity: .55; }
 .companion-position[data-moving="true"] { will-change: transform; }
 
+.companion-position::before {
+  content: "";
+  position: absolute;
+  top: 42%;
+  left: 57%;
+  width: 59%;
+  height: 24%;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse 70% 5% at 38% 30%, var(--moonlight), transparent),
+    radial-gradient(ellipse 64% 5% at 46% 72%, var(--accent-petal), transparent);
+  transform: rotate(-12deg) scaleX(.62);
+  transform-origin: left center;
+  transition: transform 190ms var(--ease-reveal), opacity 190ms ease-out;
+}
+.companion-position[data-moving="true"]:is([data-pose="RUN"], [data-pose="WIND_BLOWN"])::before {
+  opacity: .51;
+  transform: rotate(-12deg) scaleX(1);
+}
+.companion-position[data-direction="right"]::before {
+  right: 57%;
+  left: auto;
+  transform-origin: right center;
+  scale: -1 1;
+}
+
 .companion-preview { display: block; position: relative; pointer-events: none; }
 .companion-bank, .companion-art {
   display: block;
@@ -126,6 +153,7 @@
   .companion-position, .companion-preview { width: 44px; height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .companion-position::before { display: none; }
   .companion-position, .companion-art, .companion-pose { transition: none; }
   .companion-pose img { animation: none !important; }
 }
