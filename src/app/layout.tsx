@@ -11,6 +11,7 @@ import { PointerProvider, SystemRail } from "@/components/effects";
 import { Companion } from "@/components/companion";
 import "@/components/companion/companion.css";
 import { EntrySequence } from "@/sections/EntrySequence";
+import { portfolioDescription, portfolioName, portfolioUrl } from "@/lib/sharing";
 
 const inter = Inter({
   variable: "--portfolio-sans",
@@ -33,8 +34,9 @@ const caveat = Caveat({
 });
 
 export const metadata: Metadata = {
-  title: "Vaishnav Gadamsetty — AI, Finance & Systems",
-  description: "Computer Science and Finance student at BITS Pilani Hyderabad building across AI/ML, RAG & agentic systems, quantitative finance, systems and robotics.",
+  metadataBase: new URL(portfolioUrl),
+  title: portfolioName + " — AI, Finance & Systems",
+  description: portfolioDescription,
 };
 
 export const viewport: Viewport = {
