@@ -69,7 +69,6 @@ export function HeroBackground({ bgX, bgY, reduced }: HeroBackgroundProps) {
   return (
     <div ref={root} aria-hidden="true" className="hero-ambient">
       <div ref={field} className="hero-ambient-field">
-        <span className="last-train" />
         <AtmosphereFilaments zone="hero" />
         <svg className="hero-ambient-dust" viewBox="0 0 390 372">
           <g className="dust-far">{farDust.map(([x, y, size, opacity]) => <circle key={x} cx={x} cy={y} r={size} opacity={opacity} />)}</g>

@@ -458,10 +458,9 @@ body {
   .hero-card-number { margin-block-start: 0.85rem; }
   .hero-card-title { margin-block-start: 2.15rem; font-size: clamp(0.81rem, 1.3vw, 1.125rem); }
   .hero-card-subtitle::before { display: none; }
-  .hero-card-symbol { inset-block: 0.12rem auto; inset-inline-end: 30%; }
-  .hero-card[data-active] .hero-card-symbol { inset-inline-end: 15%; }
-  .hero-card-symbol svg { width: clamp(3.8rem, 6vw, 5rem); }
-  .hero-card:not([data-active]) .hero-card-symbol svg { width: 3.8rem; }
+  .hero-card-symbol { inset-block: 0.12rem auto; inset-inline-end: 25%; }
+  .hero-card[data-active] .hero-card-symbol { inset-inline-end: 11%; }
+  .hero-card-symbol svg { width: clamp(3.8rem, 7.1vw, 6.75rem); }
   .hero-card:not([data-active]) .hero-card-open { inset-inline-end: 21%; }
 }
 
@@ -808,26 +807,4 @@ body {
   .case-title {
     font-size: clamp(1.82rem, 7.3vw, 3.25rem);
   }
-}
-
-.hero-card-symbol {
-  color: var(--text-primary);
-}
-.stamp-art { transform-origin: center; transition: transform 420ms var(--ease-tactile); }
-.stamp-flight { stroke: var(--accent-stone); stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .54s var(--ease-reveal); }
-.hero-card[data-active] .stamp-flight { stroke-dashoffset: 0; }
-.hero-card[data-active] { border-color: var(--accent-stone); }
-.hero-card[data-active] .stamp-art { transform: translateY(-3px) rotate(-7deg); }
-.chapter-heading::after {
-  display: inline-block;
-  content: "";
-  width: .83em;
-  height: .53em;
-  margin-left: .38em;
-  background: var(--accent-stone);
-  clip-path: polygon(0 50%, 24% 42%, 32% 0, 40% 42%, 100% 50%, 40% 58%, 32% 100%, 24% 58%);
-  vertical-align: .14em;
-}
-@media (prefers-reduced-motion: reduce) {
-  .stamp-art, .stamp-flight { transition: none; }
 }

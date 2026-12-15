@@ -30,55 +30,29 @@
 }
 .hero-ambient-field {
   position: absolute;
-  top: -10px;
-  right: max(-2%, calc((100vw - 107rem) / 2));
-  width: min(76vw, 73rem);
-  height: clamp(35rem, 49vw, 50rem);
-  overflow: hidden;
-  container-type: size;
-  background: url("/assets/theme/global/sky.svg") center / 100% 100%;
-  mask-image: linear-gradient(90deg, transparent 17%, rgb(0 0 0 / .45) 32%, black 45%), linear-gradient(black 76%, transparent 95%);
-  mask-composite: intersect;
+  top: 0;
+  right: max(-4rem, calc((100vw - 100rem) / 2));
+  width: min(74%, 68rem);
+  height: min(56rem, 100%);
 }
-
-.hero-ambient-field::before {
+.hero-ambient-field::before, .hero-ambient-field::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: url("/assets/theme/global/rail.svg") center / 100% 100%;
+  pointer-events: none;
 }
-.last-train {
-  position: absolute;
-  width: 22%;
-  height: 3.1%;
-  left: 100%;
-  bottom: 24%;
-  background: repeating-linear-gradient(90deg, #1c1f34 0 3%, #ffd19d 3% 6%, #463345 6% 7%);
-  border-block: .32em solid #262338;
-  border-radius: 2em .25em .25em 0;
-  box-shadow: inset 4px 0 #ffdeab, 0 1px #cd957c;
-  transform-origin: left bottom;
-  transform: skewY(-4.5deg);
-  animation: night-service 19s linear infinite paused;
+.hero-ambient-field::before {
+  opacity: calc(var(--filament-opacity) * .48);
+  background: url("/assets/theme/global/atmosphere-drift.svg") right top / 100% auto no-repeat;
+  mask-image: linear-gradient(90deg, transparent 3%, black 38%);
 }
-.hero-ambient[data-flowing] .last-train { animation-play-state: running; }
-@keyframes night-service {
-  0%, 23% { transform: translate(0) skewY(-4.5deg); }
-  82%, 100% { transform: translate(-125cqw, 14.5cqh) skewY(-4.5deg); }
+.hero-ambient-field::after {
+  opacity: .48;
+  background:
+    radial-gradient(ellipse 43% 3.4% at 66% 42%, color-mix(in srgb, var(--moonlight) 26%, transparent), transparent),
+    radial-gradient(ellipse 31% 1.6% at 63% 51%, color-mix(in srgb, var(--accent-petal) 12%, transparent), transparent);
+  rotate: -22deg;
 }
-
-.hero-portrait-stage { position: relative; isolation: isolate; }
-.hero-portrait-stage::before {
-  content: "";
-  position: absolute;
-  inset: -11% -8%;
-  z-index: -1;
-  background: radial-gradient(ellipse closest-side, #101522 29%, #15192bf5 55%, transparent);
-}
-.hero-portrait-stage canvas { filter: brightness(1.22); }
-.hero-signature { letter-spacing: .16em; }
-.hero-surname { color: #efc9b2; }
-.hero-subtitle-block { text-shadow: 0 1px 4px var(--background); }
 .hero-ambient-dust {
   position: absolute;
   top: 5%;
@@ -132,15 +106,12 @@
     radial-gradient(ellipse 40% 72% at 87% 77%, color-mix(in srgb, var(--accent-stone) 9%, transparent), transparent);
 }
 .portfolio-atmosphere > #contact::before {
-  inset: 0;
-  background: url("/assets/theme/global/sky.svg") center 58% / cover;
-  opacity: .24;
-  mask-image: linear-gradient(0deg, black, transparent 88%);
+  inset: 10% 0 0 8%;
+  opacity: .62;
+  rotate: -6deg;
+  mask-image: linear-gradient(0deg, black 48%, transparent 91%);
 }
 
-@media (width > 107rem) {
-  .hero-ambient-field { mask-image: linear-gradient(90deg, transparent 17%, black 45% 89%, transparent), linear-gradient(black 76%, transparent 95%); }
-}
 @media (width < 64rem) {
   .hero-ambient {
     --filament-opacity: .67;
@@ -148,21 +119,15 @@
       radial-gradient(ellipse 65% 20rem at 78% 13rem, color-mix(in srgb, var(--moonlight) 13%, transparent), transparent),
       radial-gradient(ellipse 71% 26rem at 90% 20rem, color-mix(in srgb, var(--accent-mauve) 13%, transparent), transparent);
   }
-  .hero-ambient-field { width: 76%; right: -2%; }
+  .hero-ambient-field { width: min(94%, 43rem); right: -3%; }
   .hero-ambient-dust { right: 7%; }
   .hero-ambient-dust .dust-wide { display: none; }
   .portfolio-atmosphere > #work::before { inset-inline: 0 11%; height: min(44rem, 90%); opacity: .42; }
   .portfolio-atmosphere > #contact::before { inset-inline: -14% -13%; opacity: .68; }
 }
 @media (width < 43rem) {
-  .hero-ambient-field {
-    width: 147%;
-    right: -6%;
-    top: calc(14vw + 1.6rem);
-    height: clamp(17rem, 80vw, 23rem);
-    mask-image: linear-gradient(transparent, black 32%, black 76%, transparent);
-  }
-  .last-train { font-size: .53rem; }
+  .hero-ambient-field { top: 6.3rem; right: -12%; width: 113%; height: min(30rem, 61%); }
+  .hero-ambient-field::after { opacity: .25; }
   .hero-ambient-dust { top: 1%; right: 13%; width: 70%; height: 68%; }
 }
 @media (prefers-reduced-motion: reduce) {
